@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="img/simge.svg">
+<title>OKUL-PYS – Okul Planlama ve Yönetim Sistemi</title>
+<meta name="description" content="OKUL-PYS: okul idarecileri için ders programı, nöbet çizelgesi, ek ders puantajı, ders doldurma ve resmî evrakı tek programda hazırlayan Windows uygulaması. İnternetsiz çalışır, veriniz bilgisayarınızda kalır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  OKUL-PYS tanıtım sayfası (tek dosya + img/ klasörü). Yayına almadan önce değiştirin:
+  - İNDİRME bağlantısı (id="indir-baglanti"): herkese açık depo ismars243/okul-pys-surumler'in son yayımındaki sabit adlı OKUL-PYS-Kurulum.exe (eski adlı Okul360-Kurulum.exe de durur) (depo kurulup ACIK_DEPO_TOKEN eklenince çalışır)
+  - İLETİŞİM e-postası (destek@example.com) ve telefon
+  - FİYAT: 990 TL / eğitim-öğretim yılı (programdaki src/lisansOdeme.ts ile aynı tutun)
+  Ekran görüntüleri programın kurgusal örnek verisiyle çekildi (gerçek okul verisi yok).
+-->
+<style>
+:root {
+  --bg: #f6f8fc; --bg-2: #eef3fb; --panel: #ffffff; --text: #0f1a2b; --text-2: #46546a; --text-3: #6b7890;
+  --border: #dde4ef; --accent: #1d4ed8; --accent-2: #2563eb; --accent-soft: #e6eeff; --navy: #0f1a2b; --navy-2: #172a46;
+  --green: #15803d; --green-soft: #e3f5ea; --orange: #c2410c; --orange-soft: #fdeee4; --purple: #6d28d9; --purple-soft: #efe8fd;
+  --teal: #0e7490; --teal-soft: #e0f4f8; --red: #c42727; --red-soft: #fdeaea;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 14px rgba(16, 24, 40, .07);
+  --shadow-lg: 0 20px 50px rgba(15, 26, 43, .18);
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1220; --bg-2: #0f182a; --panel: #121c2f; --text: #e6ecf5; --text-2: #b3bfd1; --text-3: #8592a8;
+    --border: #22304a; --accent: #6b9bff; --accent-2: #4f86f7; --accent-soft: #16264a;
+    --green: #4ade80; --green-soft: #12301f; --orange: #fb923c; --orange-soft: #36200f; --purple: #a78bfa; --purple-soft: #241a40;
+    --teal: #22d3ee; --teal-soft: #0d2b33; --red: #f87171; --red-soft: #3a1616;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .25);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1220; --bg-2: #0f182a; --panel: #121c2f; --text: #e6ecf5; --text-2: #b3bfd1; --text-3: #8592a8;
+  --border: #22304a; --accent: #6b9bff; --accent-2: #4f86f7; --accent-soft: #16264a;
+  --green: #4ade80; --green-soft: #12301f; --orange: #fb923c; --orange-soft: #36200f; --purple: #a78bfa; --purple-soft: #241a40;
+  --teal: #22d3ee; --teal-soft: #0d2b33; --red: #f87171; --red-soft: #3a1616;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .25);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 Inter, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); }
+.kap { width: min(1180px, 100% - 32px); margin-inline: auto; }
+h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.02em; }
+h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; }
+.ust-yazi { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.bolum { padding: 88px 0; }
+.bolum.acik { background: var(--bg-2); }
+.bolum-bas { max-width: 720px; margin: 0 auto 48px; text-align: center; }
+.bolum-bas p { color: var(--text-2); font-size: 18px; margin: 14px 0 0; }
+
+/* Düğmeler */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 50px; padding: 0 24px; border-radius: 10px; font: inherit; font-weight: 700; font-size: 16px;
+  text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .12s, box-shadow .15s, background .15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn.ana { background: linear-gradient(180deg, #4f8ff7, #2563eb 55%, #1d4ed8); color: #fff; border-color: #1e40af; box-shadow: 0 6px 18px rgba(37, 99, 235, .4); }
+.btn.ana:hover { box-shadow: 0 10px 26px rgba(37, 99, 235, .5); }
+.btn.cizgi { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .35); }
+.btn.cizgi:hover { background: rgba(255, 255, 255, .16); }
+.btn.ikincil { background: var(--panel); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.btn.ikincil:hover { background: var(--accent-soft); }
+.btn.sm { height: 40px; padding: 0 16px; font-size: 14.5px; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+
+/* Üst menü */
+.ust { position: sticky; top: 0; z-index: 50; background: rgba(15, 26, 43, .92); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.ust .kap { display: flex; align-items: center; gap: 22px; height: 66px; }
+.marka { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 20px; }
+.marka-simge { width: 38px; height: 38px; display: block; filter: drop-shadow(0 4px 10px rgba(37, 99, 235, .4)); }
+.menu { display: flex; gap: 4px; margin-left: auto; }
+.menu a { color: #c9d3e1; text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 12px; border-radius: 8px; }
+.menu a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.menu-dugme { display: none; margin-left: auto; background: none; border: 1px solid rgba(255, 255, 255, .25); color: #fff; border-radius: 8px; width: 42px; height: 42px; cursor: pointer; }
+.menu-dugme svg { width: 22px; height: 22px; }
+@media (max-width: 920px) {
+  .menu { display: none; position: absolute; left: 0; right: 0; top: 66px; flex-direction: column; background: var(--navy); padding: 10px 16px 18px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+  .menu.acik { display: flex; }
+  .menu-dugme { display: grid; place-items: center; }
+  .ust .btn.sm { display: none; }
+}
+
+/* Giriş */
+.giris { background: radial-gradient(1200px 600px at 80% -10%, rgba(59, 130, 246, .35), transparent 60%), linear-gradient(180deg, #0f1a2b, #13233d 70%, #172a46); color: #fff; padding: 72px 0 0; overflow: hidden; }
+.giris-ic { display: grid; grid-template-columns: 1fr; gap: 26px; text-align: center; justify-items: center; }
+.rozet { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); font-size: 14px; font-weight: 600; color: #dbe6f7; }
+.rozet b { color: #86efac; }
+.giris h1 { font-size: clamp(34px, 5.6vw, 62px); font-weight: 800; max-width: 920px; }
+.giris h1 span { background: linear-gradient(90deg, #93c5fd, #60a5fa 40%, #a5b4fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.giris p.alt { font-size: clamp(17px, 2vw, 20px); color: #c9d3e1; max-width: 760px; margin: 0; }
+.giris-dugmeler { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.giris-not { font-size: 14px; color: #9fb0c8; display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.giris-not span { display: inline-flex; align-items: center; gap: 6px; }
+.giris-not svg { width: 16px; height: 16px; color: #86efac; }
+.cerceve { border-radius: 14px 14px 0 0; overflow: hidden; background: #0b1220; border: 1px solid rgba(255, 255, 255, .14); border-bottom: 0; box-shadow: 0 -10px 60px rgba(37, 99, 235, .25), var(--shadow-lg); margin-top: 22px; width: min(1100px, 100%); }
+.cerceve-ust { height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #1a2740; }
+.cerceve-ust i { width: 11px; height: 11px; border-radius: 50%; background: #ef4444; }
+.cerceve-ust i:nth-child(2) { background: #f59e0b; } .cerceve-ust i:nth-child(3) { background: #22c55e; }
+.cerceve-ust span { margin-left: 10px; font-size: 12.5px; color: #9fb0c8; font-weight: 600; }
+
+/* Sayılar */
+.sayilar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -1px; }
+.sayi { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+.sayi b { display: block; font-size: 30px; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+.sayi span { color: var(--text-2); font-size: 15px; }
+@media (max-width: 860px) { .sayilar { grid-template-columns: repeat(2, 1fr); } }
+
+/* Sorun → çözüm */
+.iki { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 860px) { .iki { grid-template-columns: 1fr; } }
+.kutu { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); }
+.kutu h3 { font-size: 20px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.kutu ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.kutu li { display: flex; gap: 10px; color: var(--text-2); }
+.kutu li svg { width: 20px; height: 20px; flex: none; margin-top: 3px; }
+.kutu.eski h3 { color: var(--red); } .kutu.eski li svg { color: var(--red); }
+.kutu.yeni { border-color: color-mix(in srgb, var(--green) 40%, var(--border)); } .kutu.yeni h3 { color: var(--green); } .kutu.yeni li svg { color: var(--green); }
+
+/* Özellikler */
+.ozellikler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+@media (max-width: 980px) { .ozellikler { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .ozellikler { grid-template-columns: 1fr; } }
+.ozellik { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s, border-color .15s; }
+.ozellik:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--r) 45%, var(--border)); }
+.ozellik .simge { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--rs); color: var(--r); margin-bottom: 16px; }
+.ozellik .simge svg { width: 25px; height: 25px; }
+.ozellik h3 { font-size: 18.5px; margin-bottom: 8px; }
+.ozellik p { margin: 0; color: var(--text-2); font-size: 15.5px; }
+.r-mavi { --r: var(--accent); --rs: var(--accent-soft); } .r-yesil { --r: var(--green); --rs: var(--green-soft); }
+.r-turuncu { --r: var(--orange); --rs: var(--orange-soft); } .r-mor { --r: var(--purple); --rs: var(--purple-soft); }
+.r-camgobegi { --r: var(--teal); --rs: var(--teal-soft); } .r-kirmizi { --r: var(--red); --rs: var(--red-soft); }
+
+/* Ekran görüntüleri */
+/* Programı gezin: programın sol menüsünün kopyası + tıklanınca yanda o sayfanın gerçek görüntüsü */
+.tur-pencere { border-radius: 14px; overflow: hidden; border: 1px solid #22324d; background: #0f1a2b; box-shadow: var(--shadow-lg); }
+.tur-govde { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 560px; }
+.tur-menu { background: #0f1a2b; color: #c9d4e5; padding: 12px 10px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.tur-marka { display: flex; align-items: center; gap: 8px; font-weight: 800; color: #fff; font-size: 15px; padding: 2px 4px 10px; }
+.tur-marka svg { width: 22px; height: 22px; color: #60a5fa; }
+.tur-marka small { display: block; font-weight: 500; font-size: 11px; color: #8ea0bb; }
+.tur-temel { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+.tur-oge { --r: #2563eb; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 8px; border-radius: 8px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--r) 40%, transparent); background: color-mix(in srgb, var(--r) 16%, #0f1a2b); color: #e6ecf5; font: inherit; font-size: 12px; font-weight: 650; text-align: left; line-height: 1.2; }
+.tur-oge svg { width: 16px; height: 16px; color: color-mix(in srgb, var(--r) 70%, #fff); }
+.tur-oge:hover { background: color-mix(in srgb, var(--r) 30%, #0f1a2b); }
+.tur-oge[aria-selected="true"] { background: var(--r); border-color: var(--r); color: #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--r) 45%, transparent); }
+.tur-oge[aria-selected="true"] svg { color: #fff; }
+.tur-oge.genis { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; padding: 10px; }
+.tur-grup { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: #7f90aa; padding: 8px 6px 2px; text-transform: uppercase; }
+.tur-satir { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 7px; border: 0; background: none; color: #c9d4e5; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.tur-satir svg { width: 16px; height: 16px; color: #8ea0bb; flex: none; }
+.tur-satir:hover { background: #172a46; color: #fff; }
+.tur-satir[aria-selected="true"] { background: #1e3a66; color: #fff; box-shadow: inset 3px 0 0 #3b82f6; }
+.tur-yeni { margin-left: auto; font-size: 10px; font-weight: 800; color: #052e16; background: #4ade80; border-radius: 99px; padding: 1px 6px; }
+.tur-oge .tur-yeni { position: absolute; top: 5px; right: 5px; }
+.tur-ekran { background: var(--bg-2); display: flex; flex-direction: column; min-width: 0; }
+.tur-sekmeler { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; background: var(--panel); border-bottom: 1px solid var(--border); min-height: 52px; align-items: center; }
+.tur-sekmeler span { font-size: 13px; color: var(--text-3); font-weight: 600; margin-right: 4px; }
+.tur-sekmeler button { font: inherit; font-size: 13.5px; font-weight: 650; padding: 6px 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text-2); cursor: pointer; }
+.tur-sekmeler button:hover { border-color: var(--accent); color: var(--accent); }
+.tur-sekmeler button[aria-selected="true"] { background: linear-gradient(180deg, #4f8ff7, #1d4ed8); color: #fff; border-color: #1e40af; }
+.tur-resim { position: relative; flex: 1; cursor: zoom-in; overflow: hidden; }
+.tur-resim img { display: block; width: 100%; height: auto; transition: opacity .18s; }
+.tur-resim img.yukleniyor { opacity: .35; }
+.tur-aciklama { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 28px; margin-top: 22px; align-items: start; }
+.tur-aciklama h3 { font-size: 22px; margin: 0 0 6px; }
+.tur-aciklama p { color: var(--text-2); margin: 0; }
+.tur-aciklama ul { margin: 0; padding-left: 20px; color: var(--text-2); display: grid; gap: 5px; }
+.tur-ipucu { text-align: center; color: var(--text-3); font-size: 14px; margin: 0 0 16px; }
+@media (max-width: 900px) {
+  .tur-govde { grid-template-columns: 1fr; min-height: 0; }
+  .tur-menu { flex-direction: row; overflow-x: auto; gap: 6px; padding: 10px; }
+  .tur-marka, .tur-grup { display: none; }
+  .tur-temel { display: contents; }
+  .tur-oge, .tur-satir { flex: none; flex-direction: row; align-items: center; white-space: nowrap; }
+  .tur-satir { border: 1px solid #2a3c5c; }
+  .tur-aciklama { grid-template-columns: 1fr; }
+}
+
+/* Adımlar */
+.adimlar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: adim; }
+@media (max-width: 920px) { .adimlar { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .adimlar { grid-template-columns: 1fr; } }
+.adim { position: relative; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 22px 22px; box-shadow: var(--shadow); }
+.adim::before { counter-increment: adim; content: counter(adim); position: absolute; top: -16px; left: 22px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(180deg, #4f8ff7, #1d4ed8); color: #fff; font-weight: 800; box-shadow: 0 4px 10px rgba(37, 99, 235, .4); }
+.adim h3 { font-size: 17.5px; margin: 6px 0 6px; }
+.adim p { margin: 0; color: var(--text-2); font-size: 15px; }
+
+/* Güven */
+.guven { background: linear-gradient(180deg, #0f1a2b, #172a46); color: #fff; }
+.guven .bolum-bas p { color: #c9d3e1; }
+.guven .ust-yazi { color: #93c5fd; }
+.guven-izgara { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+@media (max-width: 920px) { .guven-izgara { grid-template-columns: 1fr; } }
+.guven-kart { background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12); border-radius: var(--radius); padding: 24px; }
+.guven-kart svg { width: 28px; height: 28px; color: #86efac; margin-bottom: 12px; }
+.guven-kart h3 { font-size: 18px; margin-bottom: 8px; }
+.guven-kart p { margin: 0; color: #c9d3e1; font-size: 15px; }
+
+/* Fiyat */
+.fiyatlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+@media (max-width: 920px) { .fiyatlar { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; } }
+.paket { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px; }
+.paket.one { border: 2px solid var(--accent); box-shadow: 0 16px 40px color-mix(in srgb, var(--accent) 22%, transparent); position: relative; }
+.paket.one::before { content: "Tam sürüm"; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 99px; white-space: nowrap; }
+.paket h3 { font-size: 21px; }
+.paket .fiyat { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+.paket .fiyat small { font-size: 15px; font-weight: 600; color: var(--text-3); }
+.paket p { margin: 0; color: var(--text-2); font-size: 15px; }
+.paket ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; flex: 1; align-content: start; }
+.paket li { display: flex; gap: 9px; font-size: 15px; }
+.paket li svg { width: 18px; height: 18px; color: var(--green); flex: none; margin-top: 3px; }
+.fiyat-not { text-align: center; color: var(--text-3); font-size: 14.5px; margin-top: 22px; }
+
+/* SSS */
+.sss { max-width: 860px; margin: 0 auto; display: grid; gap: 12px; }
+.sss details { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+.sss summary { cursor: pointer; list-style: none; padding: 18px 22px; font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 12px; }
+.sss summary::-webkit-details-marker { display: none; }
+.sss summary::after { content: "+"; margin-left: auto; font-size: 24px; font-weight: 500; color: var(--accent); line-height: 1; transition: transform .2s; }
+.sss details[open] summary::after { transform: rotate(45deg); }
+.sss details[open] { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.sss .cevap { padding: 0 22px 20px; color: var(--text-2); }
+.sss .cevap p { margin: 0 0 10px; } .sss .cevap p:last-child { margin: 0; }
+
+/* Çağrı + alt */
+.cagri { text-align: center; background: linear-gradient(135deg, #1d4ed8, #2563eb 50%, #4f46e5); color: #fff; border-radius: 20px; padding: 56px 24px; box-shadow: var(--shadow-lg); }
+.cagri h2 { color: #fff; }
+.cagri p { color: #dbe6ff; font-size: 18px; margin: 14px auto 26px; max-width: 620px; }
+.cagri .btn.ana { background: #fff; color: #1d4ed8; border-color: #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, .2); }
+.altbilgi { background: var(--navy); color: #9fb0c8; padding: 48px 0 28px; margin-top: 88px; font-size: 15px; }
+.altbilgi-izgara { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 28px; }
+@media (max-width: 860px) { .altbilgi-izgara { grid-template-columns: 1fr 1fr; } }
+.altbilgi h4 { color: #fff; margin: 0 0 12px; font-size: 15px; }
+.altbilgi a { color: #c9d3e1; text-decoration: none; display: block; padding: 3px 0; }
+.altbilgi a:hover { color: #fff; }
+.altbilgi a.marka { display: inline-flex; color: #fff; padding: 0; }
+.altbilgi-son { border-top: 1px solid rgba(255, 255, 255, .1); margin-top: 32px; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font-size: 14px; }
+
+/* Büyütülmüş görüntü */
+.buyuk { position: fixed; inset: 0; z-index: 100; background: rgba(5, 10, 20, .86); display: none; place-items: center; padding: 24px; cursor: zoom-out; }
+.buyuk.acik { display: grid; }
+.buyuk img { max-height: 92vh; width: auto; border-radius: 10px; box-shadow: var(--shadow-lg); }
+.tema-dugme { background: none; border: 1px solid rgba(255, 255, 255, .25); color: #fff; border-radius: 8px; width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; }
+.tema-dugme svg { width: 19px; height: 19px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+.fiyatlar.iki-paket { grid-template-columns: repeat(2, minmax(0, 380px)); justify-content: center; }
+@media (max-width: 760px) { .fiyatlar.iki-paket { grid-template-columns: 1fr; } }
+.lisans-adimlari { max-width: 780px; margin: 28px auto 0; padding: 22px 26px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--panel); box-shadow: var(--shadow); }
+.lisans-adimlari h3 { margin: 0 0 10px; font-size: 20px; }
+.lisans-adimlari ol { margin: 0; padding-left: 22px; color: var(--text-2); display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-okul" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+    <symbol id="i-tik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-carpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-takvim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></symbol>
+    <symbol id="i-yildiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 2.6 12 8l5.4 2.1L12 12.2 9.9 17.6 7.8 12.2 2.4 10.1 7.8 8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></symbol>
+    <symbol id="i-kalkan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-kisi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+    <symbol id="i-kisi-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></symbol>
+    <symbol id="i-cuzdan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-belge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+    <symbol id="i-excel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h2M14 13h2M8 17h2M14 17h2"/></symbol>
+    <symbol id="i-mektup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+    <symbol id="i-kalem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-saat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-kilit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-bulut-yok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20M5.8 5.8A6 6 0 0 0 7 17h9.5M21.5 14.5A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 0 0 9.7 4.3"/></symbol>
+    <symbol id="i-yedek" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+    <symbol id="i-indir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-oyna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sinav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+    <symbol id="i-otobus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol>
+    <symbol id="i-izgara" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+    <symbol id="i-veri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></symbol>
+    <symbol id="i-ayar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+    <symbol id="i-bina" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M18 5v17M6 5v17"/><path d="m4 6 8-4 8 4"/><circle cx="12" cy="9" r="2"/></symbol>
+    <symbol id="i-kitap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-ev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+    <symbol id="i-kupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.8 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.2.5 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0Z"/></symbol>
+    <symbol id="i-terazi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.9.6-1.9 1-3 1s-2.1-.4-3-1ZM2 16l3-8 3 8c-.9.6-1.9 1-3 1s-2.1-.4-3-1ZM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+    <symbol id="i-ekran" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  </defs>
+</svg>
+
+<header class="ust">
+  <div class="kap">
+    <a class="marka" href="#"><img class="marka-simge" src="img/simge.svg" alt="">OKUL-PYS</a>
+    <nav class="menu" id="menu">
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#gezin">Programı gezin</a>
+      <a href="#nasil">Nasıl çalışır?</a>
+      <a href="#guven">Güvenlik</a>
+      <a href="#fiyat">Fiyat</a>
+      <a href="#sss">SSS</a>
+    </nav>
+    <button class="tema-dugme" id="tema" title="Açık / koyu tema" aria-label="Açık / koyu tema"><svg><use href="#i-ay"/></svg></button>
+    <a class="btn ana sm" href="#indir">Ücretsiz İndir</a>
+    <button class="menu-dugme" id="menu-dugme" aria-label="Menüyü aç" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section class="giris">
+  <div class="kap giris-ic">
+    <span class="rozet">Türk okulları için · <b>MEB düzenine uygun</b></span>
+    <h1>Ders programı ve nöbet çizelgesi <span>dakikalar içinde hazır</span></h1>
+    <p class="alt">OKUL-PYS; ders programını, nöbet çizelgesini, ek ders puantajını, ders doldurmayı ve resmî evrakı tek programda hazırlar. Siz kuralları söyleyin, gerisini program yapsın.</p>
+    <div class="giris-dugmeler">
+      <a class="btn ana" href="#indir"><svg><use href="#i-indir"/></svg> Ücretsiz Deneyin</a>
+      <a class="btn cizgi" href="#gezin"><svg><use href="#i-oyna"/></svg> Programı Gezin</a>
+    </div>
+    <div class="giris-not">
+      <span><svg><use href="#i-tik"/></svg> İnternetsiz çalışır</span>
+      <span><svg><use href="#i-tik"/></svg> Veriniz bilgisayarınızda kalır</span>
+      <span><svg><use href="#i-tik"/></svg> Windows 10 / 11</span>
+    </div>
+    <div class="cerceve">
+      <div class="cerceve-ust"><i></i><i></i><i></i><span>OKUL-PYS · Ders Programı</span></div>
+      <img src="img/ders-programi.jpg" alt="OKUL-PYS ders programı ekranı: öğretmen listesi, haftalık program tablosu ve dağıtım düğmeleri" width="2160" height="1290" fetchpriority="high">
+    </div>
+  </div>
+</section>
+
+<section class="bolum" style="padding-top:40px">
+  <div class="kap">
+    <div class="sayilar">
+      <div class="sayi"><b>85+</b><span>öğretmenli büyük okullarda denendi</span></div>
+      <div class="sayi"><b>~60 sn</b><span>sıkışık bir programın otomatik dağıtımı</span></div>
+      <div class="sayi"><b>%100</b><span>Türkçe arayüz ve MEB çizelgeleri</span></div>
+      <div class="sayi"><b>0</b><span>kendiliğinden internete giden veri</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="bolum acik">
+  <div class="kap">
+    <div class="bolum-bas">
+      <span class="ust-yazi">Neden OKUL-PYS?</span>
+      <h2>Dönem başının en yorucu işi artık kolay</h2>
+      <p>Her yıl haftalarca süren program hazırlığı, nöbet tartışmaları ve elle tutulan çizelgeler yerine tek bir program.</p>
+    </div>
+    <div class="iki">
+      <div class="kutu eski">
+        <h3><svg width="24" height="24"><use href="#i-carpi"/></svg> Eskiden</h3>
+        <ul>
+          <li><svg><use href="#i-carpi"/></svg> Program kâğıt üzerinde ya da Excel'de günlerce elle yapılır, bir değişiklik her şeyi bozar.</li>
+          <li><svg><use href="#i-carpi"/></svg> Nöbetlerde "bana hep çift nöbet düşüyor" şikâyetleri bitmez.</li>
+          <li><svg><use href="#i-carpi"/></svg> Gelmeyen öğretmenin derslerine kimin gireceği her sabah telaşla belirlenir.</li>
+          <li><svg><use href="#i-carpi"/></svg> Ek ders puantajı, tebliğ belgeleri ve resmî yazılar ayrı ayrı hazırlanır.</li>
+        </ul>
+      </div>
+      <div class="kutu yeni">
+        <h3><svg width="24" height="24"><use href="#i-tik"/></svg> OKUL-PYS ile</h3>
+        <ul>
+          <li><svg><use href="#i-tik"/></svg> Program kurallarınıza uyarak otomatik dağıtılır; isterseniz sürükle-bırakla düzeltirsiniz.</li>
+          <li><svg><use href="#i-tik"/></svg> Nöbetler adil dağıtılır: kimse boş kalırken başkası çift tutmaz.</li>
+          <li><svg><use href="#i-tik"/></svg> Ders doldurmada en uygun öğretmen ★ ile önerilir, görevlendirme çizelgesi hazır çıkar.</li>
+          <li><svg><use href="#i-tik"/></svg> Ek ders, tebliğ, kurul listeleri ve evrak tek tıkla PDF, Word ya da Excel.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bolum" id="ozellikler">
+  <div class="kap">
+    <div class="bolum-bas">
+      <span class="ust-yazi">Özellikler</span>
+      <h2>Okul idaresinin ihtiyacı olan her şey</h2>
+      <p>Ders programından nöbete, ek dersten resmî evraka kadar birbirine bağlı çalışan modüller.</p>
+    </div>
+    <div class="ozellikler">
+      <article class="ozellik r-mavi"><div class="simge"><svg><use href="#i-yildiz"/></svg></div><h3>Otomatik ders programı</h3><p>Öğretmenlerin boş günleri, kapalı saatler, laboratuvar ve spor salonu, ortak dersler, toplantılar… Bütün kurallara uyan programı bilgisayarınızın tüm çekirdekleriyle hazırlar.</p></article>
+      <article class="ozellik r-mor"><div class="simge"><svg><use href="#i-kalem"/></svg></div><h3>Sürükle-bırak düzenleme</h3><p>Dersi tutup başka saate bırakın; yeşil uygun, sarı esnek kurala aykırı, kırmızı konamaz. Kilitleyin, geri alın (Ctrl+Z), tek öğretmeni yeniden dağıtın.</p></article>
+      <article class="ozellik r-yesil"><div class="simge"><svg><use href="#i-kalkan"/></svg></div><h3>Adil nöbet çizelgesi</h3><p>Haftalık ve aylık planlar; öğretmenin en az dersli gününe, istediği yere göre dağıtım. Çift nöbet sırayla gelir, raporlu öğretmenin nöbeti tek tıkla kaydırılır. Tarihli yatay ya da nöbet esaslı dikey rapor, nöbet istatistiği.</p></article>
+      <article class="ozellik r-turuncu"><div class="simge"><svg><use href="#i-kisi-x"/></svg></div><h3>Ders doldurma</h3><p>Gelmeyen öğretmeni girin; boş kalan dersler listelenir, o gün okulda olan ve o sınıfa giren öğretmenler öncelikli önerilir. Görevlendirme çizelgesi yazdırılır.</p></article>
+      <article class="ozellik r-camgobegi"><div class="simge"><svg><use href="#i-cuzdan"/></svg></div><h3>Ek ders puantajı</h3><p>Haftalık onay çizelgesi ve aylık puantaj; maaş karşılığı, nöbet, rehberlik, kulüp, izin/rapor ve tatil günleri kendiliğinden hesaba katılır. İlkokul sınıf öğretmenleri de dahil.</p></article>
+      <article class="ozellik r-mavi"><div class="simge"><svg><use href="#i-belge"/></svg></div><h3>Raporlar ve "Dönem Başı Paketi"</h3><p>Sınıf ve öğretmen programları, çarşaf listeler, tebliğ belgeleri, nöbet çizelgesi, personel kartı… Her yazdırma önce önizleme gösterir; tek tıkla hepsi tek PDF'te, okul logonuzla.</p></article>
+      <article class="ozellik r-yesil"><div class="simge"><svg><use href="#i-excel"/></svg></div><h3>Excel ve e-Okul'dan aktarma</h3><p>Öğretmen ve ders listenizi Excel'den yükleyin; başka programda hazırlanmış programı Excel'den, e-Okul öğretmen programını PDF'ten okuyun.</p></article>
+      <article class="ozellik r-turuncu"><div class="simge"><svg><use href="#i-mektup"/></svg></div><h3>Programları toplu gönderme</h3><p>Her öğretmene kendi programı ayrı PDF olarak e-postayla arka planda gider; yanında yeşil tik görürsünüz.</p></article>
+      <article class="ozellik r-mor"><div class="simge"><svg><use href="#i-sinav"/></svg></div><h3>Yazılı sınav takvimi</h3><p>Yönetmeliğe uygun: günde en fazla iki sınav, aynı dersin iki yazılısı aynı gün değil, tatiller hariç. Sınıf ve okul geneli takvimleri hazır.</p></article>
+      <article class="ozellik r-camgobegi"><div class="simge"><svg><use href="#i-takvim"/></svg></div><h3>MEB çalışma takvimi</h3><p>Resmî ve dinî tatiller, ara tatiller programın içinde; tek tıkla yüklenir. Nöbet ve ek ders tatil günlerini kendiliğinden atlar.</p></article>
+      <article class="ozellik r-kirmizi"><div class="simge"><svg><use href="#i-kisi"/></svg></div><h3>Personel, kurullar, kulüpler</h3><p>Personel kartı, kurul ve komisyon listeleri, kulüp danışmanlıkları; ilkokul sınıf öğretmenleri ve ücretli öğretmenler de dahil.</p></article>
+      <article class="ozellik r-yesil"><div class="simge"><svg><use href="#i-otobus"/></svg></div><h3>Öğretmen servisi <small style="font-size:12px;color:var(--green)">YENİ</small></h3><p>O gün servise kimin bineceği ders programından bulunur; 16+1 minibüs çizimi, arka sıra ve ara koltuk sırayla (herkes oturmadan kimse tekrar oturmaz), arka sırada cinsiyet kuralı, günlük oturma raporu ve ağırlıklı servis ücreti listesi.</p></article>
+      <article class="ozellik r-mor"><div class="simge"><svg><use href="#i-bina"/></svg></div><h3>Her kademe ve lise türü</h3><p>İlkokul, ortaokul ve lise; Anadolu, Fen, Sosyal Bilimler, İmam Hatip ve Meslek liseleri. Şubelere MEB dersleri saatleriyle gelir; ikili öğretim ve güne göre farklı ders sayısı desteklenir.</p></article>
+      <article class="ozellik r-turuncu"><div class="simge"><svg><use href="#i-yedek"/></svg></div><h3>Kaydedildiğini görün</h3><p>Her değişiklik kendiliğinden kaydedilir, üst çubukta "Veriler kaydedildi" ve saati görünür. Veri başka bilgisayarda da açıksa program uyarır, hiçbir değişiklik sessizce kaybolmaz.</p></article>
+      <article class="ozellik r-mavi"><div class="simge"><svg><use href="#i-ekran"/></svg></div><h3>Hazır evrak ve canlı ekran</h3><p>Görevlendirme yazısı, tutanak, kurul kararı, dilekçe şablonları (Word/PDF). İdare odası için "Şu An Okulda" ekranı: hangi sınıfta hangi ders var.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="bolum acik" id="gezin">
+  <div class="kap">
+    <div class="bolum-bas">
+      <span class="ust-yazi">Programı gezin</span>
+      <h2>Kurmadan önce içini görün</h2>
+      <p>Soldaki menü programdakinin aynısı. Bir sayfaya tıklayın, programın o ekranı yanda açılsın; üstteki sekmelerle sayfanın diğer bölümlerine geçin.</p>
+    </div>
+    <p class="tur-ipucu">Görüntüyü büyütmek için üzerine tıklayın. Ekranlarda kurgusal örnek okul kullanılmıştır.</p>
+    <div class="tur-pencere">
+      <div class="cerceve-ust"><i></i><i></i><i></i><span id="tur-pencere-ad">OKUL-PYS</span></div>
+      <div class="tur-govde">
+        <nav class="tur-menu" id="tur-menu" aria-label="OKUL-PYS menüsü" role="tablist"></nav>
+        <div class="tur-ekran">
+          <div class="tur-sekmeler" id="tur-sekmeler"></div>
+          <div class="tur-resim" id="tur-resim"><img id="tur-img" src="img/tur/ana-sayfa.jpg" alt="" width="1788" height="1290"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tur-aciklama">
+      <div><h3 id="tur-baslik"></h3><p id="tur-metin"></p></div>
+      <ul id="tur-maddeler"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="bolum" id="nasil">
+  <div class="kap">
+    <div class="bolum-bas">
+      <span class="ust-yazi">Nasıl çalışır?</span>
+      <h2>Dört adımda okulunuz hazır</h2>
+      <p>Kurulum Sihirbazı sizi adım adım götürür; her adımın durumu Ana Sayfa'da görünür.</p>
+    </div>
+    <div class="adimlar">
+      <div class="adim"><h3>Okulunuzu tanıtın</h3><p>Okul adı, kademe, gün ve ders saatleri. İkili öğretim ve güne göre farklı ders sayısı da olur.</p></div>
+      <div class="adim"><h3>Öğretmen ve dersleri girin</h3><p>Excel'den tek seferde yükleyin ya da elle ekleyin. Şubelere MEB dersleri kendiliğinden eklenir.</p></div>
+      <div class="adim"><h3>Otomatik dağıtın</h3><p>"Dağıtımı Başlat"a basın. Yerleşmeyen ders kalırsa program nedenini açıkça söyler.</p></div>
+      <div class="adim"><h3>Yazdırın, gönderin</h3><p>Dönem Başı Paketi'yle bütün programları ve tebliğleri tek PDF yapın, öğretmenlere e-postayla gönderin.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="bolum guven" id="guven">
+  <div class="kap">
+    <div class="bolum-bas">
+      <span class="ust-yazi">Güvenlik ve KVKK</span>
+      <h2>Okulunuzun verisi sizde kalır</h2>
+      <p>OKUL-PYS bulut programı değildir. Öğretmen adları, programlar ve nöbetler yalnızca sizin bilgisayarınızda saklanır.</p>
+    </div>
+    <div class="guven-izgara">
+      <div class="guven-kart"><svg><use href="#i-bulut-yok"/></svg><h3>İnternete kendiliğinden veri gitmez</h3><p>Yalnızca sizin başlattığınız e-posta gönderimi internete çıkar. Sürüm denetimi yalnızca yeni sürüm numarasını okur ve kapatılabilir.</p></div>
+      <div class="guven-kart"><svg><use href="#i-yedek"/></svg><h3>Her gün otomatik yedek</h3><p>Açılışta günlük yedek alınır, 30 gün saklanır. İsterseniz USB belleğe ya da Drive klasörüne ikinci yedek de alınır.</p></div>
+      <div class="guven-kart"><svg><use href="#i-ekran"/></svg><h3>İki bilgisayar çakışmaz</h3><p>Veri klasörü OneDrive ya da ağ klasörüyle başka bilgisayarda da açıksa program uyarır; dışarıdan değişen hâl silinmeden önce yedeklenir.</p></div>
+      <div class="guven-kart"><svg><use href="#i-kilit"/></svg><h3>PIN ile kilit</h3><p>İsteğe bağlı açılış PIN'i ve bir süre kullanılmayınca otomatik kilit. E-posta şifreniz Windows'un şifreli kasasında durur.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="bolum" id="fiyat">
+  <div class="kap">
+    <div class="bolum-bas">
+      <span class="ust-yazi">Fiyat</span>
+      <h2>Okulunuza uygun lisans</h2>
+      <p>Önce 15 gün ücretsiz deneyin; memnun kalırsanız okul lisansına geçin. Lisans bir eğitim-öğretim yılı geçerlidir, güncellemeler dahildir.</p>
+    </div>
+    <!-- FİYATLARI BURADA GÜNCELLEYİN (programdaki src/lisansOdeme.ts ile aynı olmalı) -->
+    <div class="fiyatlar iki-paket">
+      <div class="paket">
+        <h3>Deneme</h3>
+        <div class="fiyat">Ücretsiz <small>/ 15 gün</small></div>
+        <p>Programı kendi okulunuzla tanıyın; deneme bitince verileriniz silinmez.</p>
+        <ul>
+          <li><svg><use href="#i-tik"/></svg> Bütün ekranlar ve özellikler</li>
+          <li><svg><use href="#i-tik"/></svg> Örnek okul ve kendi verinizle deneme</li>
+          <li><svg><use href="#i-tik"/></svg> Kullanım kılavuzu ve sayfa yardımları</li>
+        </ul>
+        <a class="btn ikincil" href="#indir">İndir</a>
+      </div>
+      <div class="paket one">
+        <h3>Okul Lisansı</h3>
+        <div class="fiyat">990 TL <small>/ eğitim-öğretim yılı</small></div>
+        <p>Okulunuzun bütün idare bilgisayarlarında, bütün özellikleriyle.</p>
+        <ul>
+          <li><svg><use href="#i-tik"/></svg> Otomatik ders programı ve adil nöbet</li>
+          <li><svg><use href="#i-tik"/></svg> Ders doldurma, ek ders puantajı, sınav takvimi</li>
+          <li><svg><use href="#i-tik"/></svg> Servis düzeni ve ücret listesi</li>
+          <li><svg><use href="#i-tik"/></svg> Bütün raporlar (PDF, Excel, Word), toplu e-posta</li>
+          <li><svg><use href="#i-tik"/></svg> Yıl boyu güncelleme ve destek</li>
+        </ul>
+        <a class="btn ana" href="#lisans-adimlari">Nasıl alınır?</a>
+      </div>
+    </div>
+    <div class="lisans-adimlari" id="lisans-adimlari">
+      <h3>Lisans nasıl alınır?</h3>
+      <ol>
+        <li><b>Programı indirip kurun</b>, ilk açılışta okulunuzu kaydedin (okul adı ve MEB kurum kodu).</li>
+        <li><b>Okul Ayarları → Lisans</b> sayfasında ödeme bilgileri (IBAN) yazar; 990 TL'yi açıklamaya kurum kodunuzu yazarak gönderin.</li>
+        <li><b>Dekont numarasını yazıp "Lisans talebini e-postayla gönder"e basın</b>; e-posta programınız hazır mesajla açılır.</li>
+        <li><b>Size gelen lisans anahtarını yapıştırıp "Etkinleştir"e basın.</b> İnternet gerekmez; anahtar okulunuzun kurum koduna bağlıdır, bilgisayar değişse de geçerlidir.</li>
+      </ol>
+    </div>
+    <p class="fiyat-not">İlçe ya da il genelinde toplu alımlar için bizimle iletişime geçin.</p>
+  </div>
+</section>
+
+<section class="bolum acik" id="sss">
+  <div class="kap">
+    <div class="bolum-bas">
+      <span class="ust-yazi">Sık sorulan sorular</span>
+      <h2>Aklınıza takılanlar</h2>
+    </div>
+    <div class="sss">
+      <details open><summary>Bilgisayar bilgim azdır, kullanabilir miyim?</summary><div class="cevap"><p>Evet. Program bunun için tasarlandı: Kurulum Sihirbazı sizi adım adım götürür, her sayfanın üstünde "Bu sayfada ne yapılır?" açıklaması vardır ve resimli kullanım kılavuzu programın içindedir. Yanlış bir şey yaparsanız "Geri Al" ile geri dönersiniz.</p></div></details>
+      <details><summary>İnternet bağlantısı gerekiyor mu?</summary><div class="cevap"><p>Hayır. OKUL-PYS bilgisayarınıza kurulur ve internetsiz çalışır. İnternet yalnızca programları öğretmenlere e-postayla göndermek istediğinizde gerekir.</p></div></details>
+      <details><summary>Verilerim güvende mi? KVKK'ya uygun mu?</summary><div class="cevap"><p>Öğretmen adları, telefonlar, programlar ve nöbetler yalnızca sizin bilgisayarınızda, <b>Belgelerim\Okul360</b> klasöründe saklanır; bizim sunucumuza ya da herhangi bir buluta gönderilmez. Her gün otomatik yedek alınır.</p></div></details>
+      <details><summary>Kaç öğretmen ve sınıfa kadar çalışır?</summary><div class="cevap"><p>Küçük köy okulundan büyük liseye kadar. 85 öğretmenli, 50 derslikli okul verisiyle denendi. Dağıtım süresini siz seçersiniz; sıkışık programlarda bile bütün dersler çakışmasız yerleşir.</p></div></details>
+      <details><summary>Bütün dersler yerleşmezse ne olur?</summary><div class="cevap"><p>Program hangi dersin neden yerleşmediğini açıkça yazar: "öğretmenin o günü kapalı", "derslik dolu", "sınıfın haftalık saati yetmiyor" gibi. Kuralı gevşetip yeniden dağıtabilir ya da dersi elle yerleştirebilirsiniz.</p></div></details>
+      <details><summary>Mevcut programımı ve öğretmen listemi aktarabilir miyim?</summary><div class="cevap"><p>Evet. Öğretmen, sınıf ve ders dağılımı Excel'den yüklenir (hazır şablon programın içinde). Başka bir programda hazırlanmış ders programı Excel'den, e-Okul "Öğretmen Ders Programı" PDF'leri de doğrudan okunur.</p></div></details>
+      <details><summary>Nöbet dağıtımı gerçekten adil mi?</summary><div class="cevap"><p>Her öğretmen kendi sınırına göre eşit pay alır; kimse hiç nöbet tutmazken başkasına çift nöbet verilmez. Çift nöbet sırayla gelir: geçen hafta çift tutan bu hafta en sona kalır. Raporlu öğretmenin nöbetini başkası tutarsa istatistik bunu sonraki haftalarda dengeler.</p></div></details>
+      <details><summary>İlkokul sınıf öğretmenlerini ve ücretli öğretmenleri ekleyebilir miyim?</summary><div class="cevap"><p>Evet. İlkokul sınıf öğretmenleri nöbet, kurul ve kulüplerde yer alır, ders programına girmez; her gün okulda sayılır. Ücretli öğretmenlerin bütün dersleri ek ders olarak hesaplanır.</p></div></details>
+      <details><summary>Yeni eğitim yılına geçince her şeyi baştan mı gireceğim?</summary><div class="cevap"><p>Hayır. "Yeni eğitim yılı oluştur" öğretmenleri, sınıfları, dersleri ve kuralları yeni yıla taşır; tatiller yeni yılın MEB takviminden gelir. Eski yıllar ayrı durur, istediğiniz an geri açılır. Deneme yapmak için yılın kopyasını da oluşturabilirsiniz.</p></div></details>
+      <details><summary>Hangi bilgisayarlarda çalışır?</summary><div class="cevap"><p>Windows 10 ve Windows 11 yüklü bilgisayarlarda. Kurulum dosyası yaklaşık 110 MB'tır; kurulduktan sonra masaüstündeki OKUL-PYS simgesiyle açılır.</p></div></details>
+      <details><summary>Windows "Bilgisayarınız korundu" uyarısı veriyor, ne yapmalıyım?</summary><div class="cevap"><p>Bu uyarı yeni yayımlanan programlarda çıkar. <b>Ek bilgi → Yine de çalıştır</b> demeniz yeterlidir. Kurulum dosyası sizin bilgisayarınızdan dışarı hiçbir bilgi göndermez.</p></div></details>
+      <details><summary>Bilgisayarım değişirse ya da kaybolursa lisansım ne olur?</summary><div class="cevap"><p>Lisans bilgisayara değil, okulunuzun <b>MEB kurum koduna</b> bağlıdır. Programı yeni bilgisayara kurun, kayıt ekranına aynı kurum kodunu yazın ve aynı lisans anahtarını girin; lisansınız aynı bitiş tarihiyle devam eder. Verilerinizi Belgelerim\Okul360 klasöründen ya da yedekten taşıyabilirsiniz.</p></div></details>
+      <details><summary>Müdür yardımcısının bilgisayarında da kullanabilir miyim?</summary><div class="cevap"><p>Evet, okul lisansı aynı okulun bilgisayarlarında çalışır. Aynı veriyi iki bilgisayarda (örneğin OneDrive ile eşitlenen klasörde) <b>aynı anda</b> açarsanız program sizi uyarır, çünkü iki yerden yapılan değişiklikler birbirinin üzerine yazabilir.</p></div></details>
+      <details><summary>Servis ücreti nasıl hesaplanıyor?</summary><div class="cevap"><p>Her aracın haftalık ücretini girersiniz. Her öğretmenin bir ağırlığı vardır (örneğin kadrolu 6, ücretli 3; kişiye özel de verilebilir). Kişinin payı = haftalık ücret × kişinin ağırlığı ÷ o servisteki toplam ağırlık. İsterseniz bindiği gün sayısı da hesaba katılır.</p></div></details>
+      <details><summary>Destek nasıl alırım?</summary><div class="cevap"><p>Programın içindeki kılavuza ve sayfa yardımlarına bakabilir ya da bize e-postayla yazabilirsiniz. Bir hata olursa program "Hata raporunu kopyala" düğmesi gösterir; bu raporda okul verisi bulunmaz, e-postanıza ekleyebilirsiniz.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="bolum" id="indir" style="padding-bottom:0">
+  <div class="kap">
+    <div class="cagri">
+      <h2>Bu dönemin programını OKUL-PYS ile hazırlayın</h2>
+      <p>Ücretsiz indirin, örnek okulla deneyin, sonra kendi okulunuzun verisini girin.</p>
+      <!-- İNDİRME BAĞLANTISINI BURAYA YAZIN -->
+      <a class="btn ana" id="indir-baglanti" href="https://github.com/ismars243/okul-pys-surumler/releases/latest/download/OKUL-PYS-Kurulum.exe"><svg><use href="#i-indir"/></svg> Windows için İndir</a>
+      <p style="font-size:14px;margin:16px auto 0;color:#c7d6ff">Windows 10 / 11 · yaklaşık 110 MB · Türkçe kurulum</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="altbilgi" id="iletisim">
+  <div class="kap">
+    <div class="altbilgi-izgara">
+      <div>
+        <a class="marka" href="#" style="margin-bottom:12px"><img class="marka-simge" src="img/simge.svg" alt="">OKUL-PYS</a>
+        <p style="margin:0;max-width:340px">Okul idarecileri için ders programı, nöbet, ek ders ve evrak programı.</p>
+      </div>
+      <div><h4>Program</h4><a href="#ozellikler">Özellikler</a><a href="#gezin">Programı gezin</a><a href="#fiyat">Fiyat</a><a href="#indir">İndir</a></div>
+      <div><h4>Yardım</h4><a href="#sss">Sık sorulan sorular</a><a href="#nasil">Nasıl çalışır?</a><a href="#guven">Güvenlik ve KVKK</a></div>
+      <!-- İLETİŞİM BİLGİLERİNİ BURAYA YAZIN -->
+      <div><h4>İletişim</h4><a href="mailto:destek@example.com">destek@example.com</a></div>
+    </div>
+    <div class="altbilgi-son"><span>© <span id="yil">2026</span> OKUL-PYS. Tüm hakları saklıdır.</span><span>Ekran görüntülerinde kurgusal örnek okul verisi kullanılmıştır.</span></div>
+  </div>
+</footer>
+
+<div class="buyuk" id="buyuk" role="dialog" aria-label="Büyütülmüş ekran görüntüsü"><img id="buyuk-img" alt=""></div>
+
+<script>
+(function () {
+  // Programın menüsü: [kimlik, ad, simge, renk/grup, görünümler [sekme adı, resim], başlık, açıklama, maddeler, yeni mi]
+  var TUR = [
+    { id: 'ana', ad: 'Ana Sayfa', ikon: 'ev', grup: 'ana', renk: '#3b82f6', g: [['Ana Sayfa', 'ana-sayfa']], baslik: 'Her şey tek bakışta', metin: 'Açılışta okulunuzun durumu: öğretmen ve şube sayısı, programın ne kadarının hazır olduğu, sıradaki kurulum adımı ve dikkat edilmesi gereken sorunlar.', m: ['Renkli hızlı erişim kutuları', 'Sağlık kontrolü: hata ve uyarı sayıları, tıklayınca yerine gider', 'Kurulum Sihirbazı ile adım adım başlangıç'] },
+    { id: 'ayarlar', ad: 'Okul Ayarları', ikon: 'ayar', grup: 'ana', renk: '#64748b', g: [['Okul Ayarları', 'okul-ayarlari']], baslik: 'Okul bilgileri ve ders saatleri', metin: 'Okul adı, logo, kademe ve lise türü; 5 ya da 6 gün, günde 1–12 ders, güne göre farklı ders sayısı, ikili öğretim.', m: ['Açılış PIN\'i ve otomatik kilit', 'Açık / koyu tema, yazı boyutu, basit / tam görünüm', 'Lisans ve okul kaydı'] },
+    { id: 'program', ad: 'Ders Programı', ikon: 'takvim', grup: 'temel', renk: '#2563eb', g: [['Program', 'ders-programi'], ['Araçlar açık', 'araclar'], ['Otomatik dağıtım', 'otomatik-dagitim']], baslik: 'Sürükle-bırak ders programı ve otomatik dağıtım', metin: 'Öğretmen ya da sınıf seçin, dersleri saatlere sürükleyin; renkler neyin uygun olduğunu anında söyler. "Dağıt" bütün kurallara uyan programı bilgisayarın bütün çekirdekleriyle hazırlar.', m: ['Araçlar şeridi: saat kapat, çoklu seç, kilitler, temizle, program yükle', 'Kurallara tam uyana kadar sürdür; imkânsız kural varsa önceden söyler', 'Yerleşmeyen her ders için "Neden?" açıklaması', 'Geri Al listesi: hangi işleme kadar geri alınacağını seçin'] },
+    { id: 'nobet', ad: 'Nöbet', ikon: 'kalkan', grup: 'temel', renk: '#059669', g: [['Çizelge', 'nobet'], ['İstatistik ve adalet', 'nobet-istatistik'], ['Nöbet ayarları', 'nobet-ayarlar'], ['Nöbet raporu', 'nobet-rapor'], ['Nöbet değişimi', 'nobet-degisim']], baslik: 'Adil nöbet çizelgesi', metin: 'Nöbet yerlerini ve kuralları girin, "Otomatik Dağıt"a basın. Kimse boşken başkasına çift nöbet verilmez; çift nöbet sırayla gelir. Elle düzenleme sürükle-bırakla.', m: ['Haftalık, 3 haftalık ya da aylık plan; tarihli hafta sekmeleri', 'Nöbetçi müdür yardımcılarını günlere tek tıkla dağıtma', 'Yatay tam sayfa ya da dikey (nöbet esaslarıyla) rapor, tarih aralığıyla', 'Raporlu öğretmenin nöbetini başkasına kaydırma', 'İki öğretmenin nöbet değişimi: tek tıkla, kayıtlı ve imzalı raporlu'] },
+    { id: 'ogretmen', ad: 'Öğretmenler', ikon: 'kisi', grup: 'temel', renk: '#7c3aed', g: [['Bilgiler ve kısıtlar', 'ogretmenler'], ['Personel kartı', 'personel-karti'], ['İstek raporu', 'istek-raporu']], baslik: 'Öğretmenler ve personel kartı', metin: 'Görev, maaş karşılığı, boş gün isteği, uygun olmadığı saatler ve günlük ders sınırları tek panelde. Personel kartında öğretmenin bütün görevleri tek sayfada.', m: ['Excel şablonuyla toplu yükleme, öğretmen istek formu', 'İstek raporu: her öğretmenin isteği karşılandı mı, karşılanmadıysa neden', 'İlkokul sınıf öğretmeni (haftalık ders saati elle) ve ücretli öğretmen', 'Personel kartını yatay sayfa olarak yazdırma', 'Öğretmen listesi raporu'] },
+    { id: 'sinif', ad: 'Sınıflar', ikon: 'bina', grup: 'temel', renk: '#0891b2', g: [['Şubeler', 'siniflar']], baslik: 'Şubeler ve dersleri', metin: 'Şubeleri ekleyin; sınıf düzeyinin MEB dersleri saatleriyle kendiliğinden gelir. Anadolu, Fen, Sosyal Bilimler, İmam Hatip ve Meslek liseleri desteklenir.', m: ['"Dersleri MEB çizelgesine göre ekle"', 'Sınıf öğretmeni ve ikili öğretimde vardiya', 'Haftalık ders saati kapasitesi'] },
+    { id: 'dersler', ad: 'Dersler', ikon: 'kitap', grup: 'temel', renk: '#db2777', g: [['Öğretmene göre', 'dersler-ogretmen'], ['Ders dağılım çizelgesi', 'dersler-cizelge']], baslik: 'Ders atama', metin: '"Bilişim 5", "Bilişim 6" gibi ders gruplarını öğretmen kutusuna sürükleyin; o düzeydeki bütün şubelerin dersi o öğretmene geçer. Çizelgede bütün şubeler tek tabloda.', m: ['Sınıfa göre / öğretmene göre / çizelge', 'Branşı uyan öğretmen yeşil çerçeveyle gösterilir', 'İki öğretmenli (ortak) dersler'] },
+    { id: 'raporlar', ad: 'Raporlar', ikon: 'belge', grup: 'temel', g: [['Raporlar', 'raporlar']], baslik: 'Kâğıda hazır raporlar', metin: 'A4 önizlemeli bütün raporlar; PDF, Excel ve tek dosyalık web sayfası. "Dönem Başı Paketi" bütün programları ve tebliğleri tek PDF yapar.', m: ['Sınıf, öğretmen, derslik programları ve çarşaf listeler', 'Tebliğ belgeleri, nöbet ve ek ders raporları', 'Okul logosu, imza alanları, %50–%120 önizleme'] },
+    { id: 'veri', ad: 'Veri İşlemleri', ikon: 'veri', grup: 'temel', renk: '#3b82f6', g: [['Veri İşlemleri', 'veri-islemleri']], baslik: 'Yükle, indir, temizle, yedekle', metin: 'Veriyle ilgili her şey tek yerde: Excel\'den ve e-Okul PDF\'inden yükleme, Excel / web sayfası olarak dışarı verme, güvenli temizleme ve arşiv.', m: ['Silmeden önce otomatik arşiv, tek tıkla geri al', 'İkinci yedek yeri: USB ya da Drive klasörü', 'Proje dosyası aç / kaydet'] },
+    { id: 'kurallar', ad: 'Kurallar ve Derslikler', ikon: 'terazi', grup: 'temel', g: [['Kurallar ve Derslikler', 'kurallar']], baslik: 'Derslikler ve ders kuralları', metin: 'Laboratuvar ve spor salonu, dersin sabah / öğleden sonra tercihi, yasak saatler, okul geneli sabit saat (ör. Rehberlik), zümre toplantıları.', m: ['Derslik kapasitesi', 'Öğretmen günlük ders sınırları'] },
+    { id: 'canli', ad: 'Şu An Okulda', ikon: 'ekran', grup: 'temel', g: [['Şu An Okulda', 'su-an-okulda'], ['Koridor ekranı', 'koridor-ekrani'], ['Masaüstü penceresi', 'masaustu-pencere']], baslik: 'İdare odası, koridor ekranı ve masaüstü penceresi', metin: 'Hangi sınıfta şu an hangi ders var, kimler boşta, bugün nöbetçiler kim, zile ne kadar kaldı. Koridor ekranında büyük saat, nöbetçiler ve sırayla dönen duyurular. Masaüstü penceresi: masaüstünün köşesinde, pencerelerin arkasında duran canlı saat ve ders durumu.', m: ['Tam ekran', 'Teneffüse / derse kalan süre saniyesiyle', 'Masaüstüne yapışık pencere; Windows açılınca başlayabilir', 'Duyurular tarih aralığıyla kendiliğinden kalkar'] },
+    { id: 'kulup', ad: 'Kulüpler', ikon: 'kupa', grup: 'temel', g: [['Kulüpler', 'kulupler']], baslik: 'Kulüp danışmanları', metin: 'Hazır kulüp listesinden seçin; danışman öğretmenler branşa göre otomatik atanır.', m: ['Öğretmen ve kulüp başına sınır', 'Danışman listesi ve tebliğ belgesi'] },
+    { id: 'doldurma', ad: 'Ders Doldurma', ikon: 'kisi-x', grup: 'genel', renk: '#d97706', g: [['Ders Doldurma', 'ders-doldurma']], baslik: 'Gelmeyen öğretmenin dersleri', metin: 'Gelmeyen öğretmeni ve sebebini girin; boş kalan dersler listelenir, en uygun öğretmen öneri olarak yazılır. "Önerileri uygula" ile hepsi tek tıkla dolar.', m: ['Öneri: o gün okulda, o sınıfa giriyor, aynı branş', 'Görevlendirme çizelgesi yazdırılır', 'Ek ders puantajına kendiliğinden eklenir'] },
+    { id: 'ekders', ad: 'Ek Ders / Ücret', ikon: 'cuzdan', grup: 'genel', g: [['Haftalık onay', 'ek-ders'], ['Aylık puantaj', 'ek-ders-puantaj']], baslik: 'Ek ders onay ve puantaj', metin: 'Haftalık ek ders onay çizelgesi ve aylık puantaj; maaş karşılığı, nöbet, rehberlik, kulüp, DYK, izin/rapor ve tatiller kendiliğinden hesaplanır.', m: ['Hücreye tıklayıp izin, rapor, görevlendirme girin', 'İlkokul sınıf öğretmenleri de puantajda', 'Birim ücret girilirse brüt tutar'] },
+    { id: 'paket', ad: 'M. Yardımcısı Paketi', ikon: 'indir', grup: 'genel', yeni: true, g: [['Paket oluştur', 'mudur-paketi']], baslik: 'Müdür yardımcısı paketi', metin: 'Programlar, nöbet çizelgesi, Şu An Okulda ve listeler tek bir web sayfası dosyasında. USB bellekle ya da WhatsApp ile verilir; bilgisayarda ve telefonda internetsiz açılır.', m: ['Hangi bilgilerin gireceği tik ile seçilir', 'Telefonda ekrana göre boyutlanır', 'Her bölüm yazdırılır ya da PDF olarak kaydedilir', 'Canlı “Şu An Okulda” ve koridor ekranı'] },
+    { id: 'sinav', ad: 'Sınav Takvimi', ikon: 'sinav', grup: 'genel', g: [['Sınav Takvimi', 'sinav']], baslik: 'Yazılı sınav takvimi', metin: 'Sınav dönemlerini girin, "Otomatik Dağıt"a basın; sınavlar o dersin programdaki saatine yerleşir.', m: ['Günde en fazla 2 sınav, aynı dersin yazılıları aynı gün değil', 'Tatiller atlanır', 'Sınıf ve okul geneli takvimleri'] },
+    { id: 'evrak', ad: 'Evrak Oluşturucu', ikon: 'kalem', grup: 'genel', g: [['Evrak', 'evrak']], baslik: 'Hazır evrak', metin: 'Görevlendirme yazısı, tutanak, kurul kararı, izin dilekçesi, toplantı gündemi; okulunuzun antetiyle Word ya da PDF.', m: ['Öğretmen başına ayrı sayfa', 'Kurul üyeleri imza listesi'] },
+    { id: 'servis', ad: 'Servis', ikon: 'otobus', grup: 'genel', yeni: true, g: [['Oturma düzeni', 'servis-duzen'], ['Kişiler ve günler', 'servis-kisiler'], ['Adalet', 'servis-adalet'], ['Araçlar ve kurallar', 'servis-araclar'], ['Ücret listesi', 'servis-ucret']], baslik: 'Öğretmen servisi', metin: 'Servise o gün kimin bineceği ders programından bulunur (elle değiştirilebilir). Minibüs çizilir: mavi normal, sarı arka sıra, kırmızı ara koltuk, yeşil sabit koltuk. Sarı ve kırmızı koltuklar sırayla verilir; herkes oturmadan kimse tekrar oturmaz.', m: ['Koltuğa tıkla: rengini seç, birini sabitle', 'Arka sırada aynı cinsiyet; tek kadın + erkekler asla', 'Az gelen öğretmene “yarısı / üçte biri kadar” oranı', 'Her gün bir sayfa oturma düzeni raporu; imzalı ücret listesi'] },
+  ];
+  var menuKok = document.getElementById('tur-menu'), sekmeKok = document.getElementById('tur-sekmeler'), turImg = document.getElementById('tur-img');
+  var aktif = 0, gorunum = 0, dugmeler = [];
+  function simge(ad) { return '<svg><use href="#i-' + ad + '"/></svg>' }
+  function resim(dosya) {
+    turImg.classList.add('yukleniyor');
+    var yeni = new Image(); yeni.onload = yeni.onerror = function () { turImg.src = yeni.src; turImg.classList.remove('yukleniyor') };
+    yeni.src = 'img/tur/' + dosya + '.jpg';
+  }
+  function goster(i, k) {
+    aktif = i; gorunum = k || 0;
+    var e = TUR[i];
+    dugmeler.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false') });
+    sekmeKok.innerHTML = '';
+    var bas = document.createElement('span'); bas.textContent = e.ad + (e.g.length > 1 ? ':' : ''); sekmeKok.appendChild(bas);
+    if (e.g.length > 1) e.g.forEach(function (gr, j) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = gr[0]; b.setAttribute('aria-selected', j === gorunum ? 'true' : 'false');
+      b.addEventListener('click', function () { goster(aktif, j) }); sekmeKok.appendChild(b);
+    });
+    resim(e.g[gorunum][1]);
+    turImg.alt = 'OKUL-PYS ' + e.ad + ' ekranı: ' + e.g[gorunum][0];
+    document.getElementById('tur-pencere-ad').textContent = 'OKUL-PYS · ' + e.ad;
+    document.getElementById('tur-baslik').textContent = e.baslik;
+    document.getElementById('tur-metin').textContent = e.metin;
+    var ul = document.getElementById('tur-maddeler'); ul.innerHTML = '';
+    e.m.forEach(function (m) { var li = document.createElement('li'); li.textContent = m; ul.appendChild(li) });
+  }
+  var marka = document.createElement('div'); marka.className = 'tur-marka';
+  marka.innerHTML = '<img src="img/simge.svg" alt="" width="30" height="30">' + '<span>OKUL-PYS<small>Örnek Anadolu Lisesi</small></span>'; menuKok.appendChild(marka);
+  var temel = document.createElement('div'); temel.className = 'tur-temel';
+  var gruplar = { genel: 'Genel', diger: 'Diğer Araçlar' }, sonGrup = '';
+  TUR.forEach(function (e, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+    var yeni = e.yeni ? '<span class="tur-yeni">YENİ</span>' : '';
+    if (e.grup === 'ana' || e.grup === 'temel') {
+      b.className = 'tur-oge' + (e.grup === 'ana' || (e.id === 'ayarlar' && TUR.filter(function (x) { return x.grup === 'temel' }).length % 2) ? ' genis' : '');
+      b.style.setProperty('--r', e.renk); b.innerHTML = simge(e.ikon) + '<span>' + e.ad + '</span>' + yeni;
+      (e.grup === 'ana' ? menuKok : temel).appendChild(b);
+      if (e.grup === 'ana') menuKok.appendChild(temel);
+    } else {
+      if (sonGrup !== e.grup) { var gb = document.createElement('div'); gb.className = 'tur-grup'; gb.textContent = gruplar[e.grup]; menuKok.appendChild(gb); sonGrup = e.grup }
+      b.className = 'tur-satir'; b.innerHTML = simge(e.ikon) + '<span>' + e.ad + '</span>' + yeni; menuKok.appendChild(b);
+    }
+    b.addEventListener('click', function () { goster(i, 0) });
+    dugmeler.push(b);
+  });
+  goster(0, 0);
+
+  var buyuk = document.getElementById('buyuk'), buyukImg = document.getElementById('buyuk-img');
+  function ac(src, alt) { buyukImg.src = src; buyukImg.alt = alt; buyuk.classList.add('acik') }
+  document.getElementById('tur-resim').addEventListener('click', function () { ac(turImg.src, turImg.alt) });
+  document.querySelector('.cerceve img').addEventListener('click', function (e) { ac(e.target.src, e.target.alt) });
+  buyuk.addEventListener('click', function () { buyuk.classList.remove('acik') });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') buyuk.classList.remove('acik') });
+
+  var menu = document.getElementById('menu'), md = document.getElementById('menu-dugme');
+  md.addEventListener('click', function () { var a = menu.classList.toggle('acik'); md.setAttribute('aria-expanded', a ? 'true' : 'false') });
+  menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') { menu.classList.remove('acik'); md.setAttribute('aria-expanded', 'false') } });
+
+  var kok = document.documentElement, ANAHTAR = 'okul360-site-tema';
+  try { var t = localStorage.getItem(ANAHTAR); if (t) kok.setAttribute('data-theme', t) } catch (e) {}
+  document.getElementById('tema').addEventListener('click', function () {
+    var koyu = kok.getAttribute('data-theme') ? kok.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    var yeni = koyu ? 'light' : 'dark'; kok.setAttribute('data-theme', yeni);
+    try { localStorage.setItem(ANAHTAR, yeni) } catch (e) {}
+  });
+  document.getElementById('yil').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
