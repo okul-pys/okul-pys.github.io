@@ -139,29 +139,34 @@ h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; }
 
 /* Ekran görüntüleri */
 /* Programı gezin: programın sol menüsünün kopyası + tıklanınca yanda o sayfanın gerçek görüntüsü */
-.tur-pencere { border-radius: 14px; overflow: hidden; border: 1px solid #22324d; background: #0f1a2b; box-shadow: var(--shadow-lg); }
-.tur-govde { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 560px; }
-.tur-menu { background: #0f1a2b; color: #c9d4e5; padding: 12px 10px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
-.tur-marka { display: flex; align-items: center; gap: 8px; font-weight: 800; color: #fff; font-size: 15px; padding: 2px 4px 10px; }
-.tur-marka svg { width: 22px; height: 22px; color: #60a5fa; }
-.tur-marka small { display: block; font-weight: 500; font-size: 11px; color: #8ea0bb; }
-.tur-temel { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
-.tur-oge { --r: #2563eb; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 8px; border-radius: 8px; cursor: pointer;
-  border: 1px solid color-mix(in srgb, var(--r) 40%, transparent); background: color-mix(in srgb, var(--r) 16%, #0f1a2b); color: #e6ecf5; font: inherit; font-size: 12px; font-weight: 650; text-align: left; line-height: 1.2; }
-.tur-oge svg { width: 16px; height: 16px; color: color-mix(in srgb, var(--r) 70%, #fff); }
-.tur-oge:hover { background: color-mix(in srgb, var(--r) 30%, #0f1a2b); }
-.tur-oge[aria-selected="true"] { background: var(--r); border-color: var(--r); color: #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--r) 45%, transparent); }
-.tur-oge[aria-selected="true"] svg { color: #fff; }
-.tur-oge.genis { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; padding: 10px; }
-.tur-grup { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: #7f90aa; padding: 8px 6px 2px; text-transform: uppercase; }
-.tur-satir { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 7px; border: 0; background: none; color: #c9d4e5; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
-.tur-satir svg { width: 16px; height: 16px; color: #8ea0bb; flex: none; }
-.tur-satir:hover { background: #172a46; color: #fff; }
-.tur-satir[aria-selected="true"] { background: #1e3a66; color: #fff; box-shadow: inset 3px 0 0 #3b82f6; }
-.tur-yeni { margin-left: auto; font-size: 10px; font-weight: 800; color: #052e16; background: #4ade80; border-radius: 99px; padding: 1px 6px; }
-.tur-oge .tur-yeni { position: absolute; top: 5px; right: 5px; }
+.tur-pencere { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--panel); box-shadow: var(--shadow-lg); }
+.tur-govde { position: relative; display: grid; grid-template-columns: 214px minmax(0, 1fr); min-height: 560px; }
+/* Menü programdaki gibi kendi içinde kayar; yüksekliği sağdaki ekran görüntüsü belirler */
+.tur-govde > .tur-menu { position: absolute; top: 0; bottom: 0; left: 0; width: 214px; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; }
+.tur-govde > .tur-ekran { grid-column: 2; }
+/* Programdaki yan menünün kopyası (1.26.0 "liste + simge kutulu"; renkler programdaki .sidebar --m-* değişkenleri) */
+.tur-menu { --m-yazi: #334155; --m-guclu: #0f172a; --m-soluk: #94a3b8; --m-hover: #eef2f7; --m-secili: linear-gradient(90deg, #dbeafe, #eff6ff); --m-secili-yazi: #1d4ed8; --m-bar: #2563eb; --m-cizgi: #e2e8f0; --m-kutu: #f1f5f9;
+  background: linear-gradient(180deg, #ffffff, #f3f6fa); color: var(--m-yazi); border-right: 1px solid var(--m-cizgi); padding: 12px 10px 16px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+:root[data-theme="dark"] .tur-menu { --m-yazi: #cbd5e1; --m-guclu: #ffffff; --m-soluk: #64748b; --m-hover: rgba(255,255,255,.06); --m-secili: linear-gradient(90deg, rgba(59,130,246,.3), rgba(59,130,246,.08)); --m-secili-yazi: #fff; --m-bar: #60a5fa; --m-cizgi: #1e2a3d; --m-kutu: rgba(255,255,255,.06); background: linear-gradient(180deg, #101c30, #0b1524); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tur-menu { --m-yazi: #cbd5e1; --m-guclu: #ffffff; --m-soluk: #64748b; --m-hover: rgba(255,255,255,.06); --m-secili: linear-gradient(90deg, rgba(59,130,246,.3), rgba(59,130,246,.08)); --m-secili-yazi: #fff; --m-bar: #60a5fa; --m-cizgi: #1e2a3d; --m-kutu: rgba(255,255,255,.06); background: linear-gradient(180deg, #101c30, #0b1524); } }
+.tur-marka { display: flex; align-items: center; gap: 9px; font-weight: 800; color: var(--m-guclu); font-size: 15px; padding: 2px 6px 8px; letter-spacing: .02em; }
+.tur-marka img { width: 32px; height: 32px; flex: none; filter: drop-shadow(0 1px 2px rgba(15,23,42,.25)); }
+.tur-marka small { display: block; font-weight: 500; font-size: 10px; line-height: 1.25; color: var(--m-soluk); letter-spacing: 0; }
+.tur-okul { font-size: 10.5px; font-weight: 600; color: var(--m-soluk); padding: 2px 6px 3px; }
+.tur-yil { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px; padding: 6px 9px; border: 1px solid var(--m-cizgi); border-radius: 8px; background: var(--m-kutu); color: var(--m-guclu); font-size: 12px; font-weight: 700; }
+.tur-yil::after { content: "▾"; color: var(--m-soluk); font-size: 11px; }
+.tur-satir { --r: #64748b; position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--m-yazi); font: inherit; font-size: 13px; font-weight: 500; line-height: 1.2; cursor: pointer; text-align: left; }
+.tur-satir svg { box-sizing: content-box; flex: none; width: 15px; height: 15px; padding: 5.5px; border-radius: 7px; color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--r) 76%, #fff), var(--r)); box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 1px 2px color-mix(in srgb, var(--r) 40%, transparent); }
+.tur-satir:hover { background: var(--m-hover); color: var(--m-guclu); }
+.tur-satir[aria-selected="true"] { background: var(--m-secili); color: var(--m-secili-yazi); font-weight: 600; box-shadow: inset 3px 0 0 var(--m-bar); }
+.tur-satir.ana { font-size: 13.5px; padding: 6px 8px; }
+.tur-ayrac { height: 1px; background: var(--m-cizgi); margin: 4px 2px; }
+.tur-grup { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--m-soluk); padding: 10px 8px 4px; text-transform: uppercase; }
+.tur-yeni { margin-left: auto; font-size: 9.5px; font-weight: 800; color: #052e16; background: #4ade80; border-radius: 99px; padding: 1px 6px; }
 .tur-ekran { background: var(--bg-2); display: flex; flex-direction: column; min-width: 0; }
 .tur-sekmeler { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; background: var(--panel); border-bottom: 1px solid var(--border); min-height: 52px; align-items: center; }
+.tur-sekmeler[hidden] { display: none; }
 .tur-sekmeler span { font-size: 13px; color: var(--text-3); font-weight: 600; margin-right: 4px; }
 .tur-sekmeler button { font: inherit; font-size: 13.5px; font-weight: 650; padding: 6px 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text-2); cursor: pointer; }
 .tur-sekmeler button:hover { border-color: var(--accent); color: var(--accent); }
@@ -176,11 +181,11 @@ h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; }
 .tur-ipucu { text-align: center; color: var(--text-3); font-size: 14px; margin: 0 0 16px; }
 @media (max-width: 900px) {
   .tur-govde { grid-template-columns: 1fr; min-height: 0; }
-  .tur-menu { flex-direction: row; overflow-x: auto; gap: 6px; padding: 10px; }
-  .tur-marka, .tur-grup { display: none; }
-  .tur-temel { display: contents; }
-  .tur-oge, .tur-satir { flex: none; flex-direction: row; align-items: center; white-space: nowrap; }
-  .tur-satir { border: 1px solid #2a3c5c; }
+  .tur-govde > .tur-menu { position: static; width: auto; overflow-y: visible; }
+  .tur-govde > .tur-ekran { grid-column: 1; }
+  .tur-menu { flex-direction: row; overflow-x: auto; gap: 6px; padding: 10px; border-right: 0; border-bottom: 1px solid var(--m-cizgi); }
+  .tur-marka, .tur-grup, .tur-okul, .tur-yil, .tur-ayrac { display: none; }
+  .tur-satir { flex: none; width: auto; white-space: nowrap; border: 1px solid var(--m-cizgi); }
   .tur-aciklama { grid-template-columns: 1fr; }
 }
 
@@ -309,6 +314,9 @@ h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; }
     <symbol id="i-ev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
     <symbol id="i-kupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.8 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.2.5 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0Z"/></symbol>
     <symbol id="i-terazi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.9.6-1.9 1-3 1s-2.1-.4-3-1ZM2 16l3-8 3 8c-.9.6-1.9 1-3 1s-2.1-.4-3-1ZM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+    <symbol id="i-arsiv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+    <symbol id="i-kure" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
+    <symbol id="i-paket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12M3.29 7 12 12l8.71-5M7.5 4.27l9 5.15"/></symbol>
     <symbol id="i-ekran" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
   </defs>
 </svg>
@@ -398,7 +406,7 @@ h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; }
     <div class="bolum-bas">
       <span class="ust-yazi">Programı gezin</span>
       <h2>Kurmadan önce içini görün</h2>
-      <p>Soldaki menü programdakinin aynısı. Bir sayfaya tıklayın, programın o ekranı yanda açılsın; üstteki sekmelerle sayfanın diğer bölümlerine geçin.</p>
+      <p>Soldaki menü programdakinin aynısı. Bir sayfaya tıklayın, programın o ekranı yanda açılsın; sayfanın sekmeleri varsa üstten diğer bölümlerine geçin.</p>
     </div>
     <p class="tur-ipucu">Görüntüyü büyütmek için üzerine tıklayın. Ekranlarda kurgusal örnek okul kullanılmıştır.</p>
     <div class="tur-pencere">
@@ -566,27 +574,27 @@ h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; }
 (function () {
   // Programın menüsü: [kimlik, ad, simge, renk/grup, görünümler [sekme adı, resim], başlık, açıklama, maddeler, yeni mi]
   var TUR = [
-    { id: 'ana', ad: 'Ana Sayfa', ikon: 'ev', grup: 'ana', renk: '#3b82f6', g: [['Ana Sayfa', 'ana-sayfa']], baslik: 'Her şey tek bakışta', metin: 'Açılışta okulunuzun durumu: öğretmen ve şube sayısı, programın ne kadarının hazır olduğu, sıradaki kurulum adımı ve dikkat edilmesi gereken sorunlar.', m: ['Renkli hızlı erişim kutuları', 'Sağlık kontrolü: hata ve uyarı sayıları, tıklayınca yerine gider', 'Kurulum Sihirbazı ile adım adım başlangıç'] },
-    { id: 'ayarlar', ad: 'Okul Ayarları', ikon: 'ayar', grup: 'ana', renk: '#64748b', g: [['Okul Ayarları', 'okul-ayarlari']], baslik: 'Okul bilgileri ve ders saatleri', metin: 'Okul adı, logo, kademe ve lise türü; 5 ya da 6 gün, günde 1–12 ders, güne göre farklı ders sayısı, ikili öğretim.', m: ['Açılış PIN\'i ve otomatik kilit', 'Açık / koyu tema, yazı boyutu, basit / tam görünüm', 'Lisans ve okul kaydı'] },
-    { id: 'program', ad: 'Ders Programı', ikon: 'takvim', grup: 'temel', renk: '#2563eb', g: [['Program', 'ders-programi'], ['Araçlar açık', 'araclar'], ['Otomatik dağıtım', 'otomatik-dagitim']], baslik: 'Sürükle-bırak ders programı ve otomatik dağıtım', metin: 'Öğretmen ya da sınıf seçin, dersleri saatlere sürükleyin; renkler neyin uygun olduğunu anında söyler. "Dağıt" bütün kurallara uyan programı bilgisayarın bütün çekirdekleriyle hazırlar.', m: ['Araçlar şeridi: saat kapat, çoklu seç, kilitler, temizle, program yükle', 'Kurallara tam uyana kadar sürdür; imkânsız kural varsa önceden söyler', 'Yerleşmeyen her ders için "Neden?" açıklaması', 'Geri Al listesi: hangi işleme kadar geri alınacağını seçin'] },
-    { id: 'nobet', ad: 'Nöbet', ikon: 'kalkan', grup: 'temel', renk: '#059669', g: [['Çizelge', 'nobet'], ['İstatistik ve adalet', 'nobet-istatistik'], ['Nöbet ayarları', 'nobet-ayarlar'], ['Nöbet raporu', 'nobet-rapor'], ['Nöbet değişimi', 'nobet-degisim']], baslik: 'Adil nöbet çizelgesi', metin: 'Nöbet yerlerini ve kuralları girin, "Otomatik Dağıt"a basın. Kimse boşken başkasına çift nöbet verilmez; çift nöbet sırayla gelir. Elle düzenleme sürükle-bırakla.', m: ['Haftalık, 3 haftalık ya da aylık plan; tarihli hafta sekmeleri', 'Nöbetçi müdür yardımcılarını günlere tek tıkla dağıtma', 'Yatay tam sayfa ya da dikey (nöbet esaslarıyla) rapor, tarih aralığıyla', 'Raporlu öğretmenin nöbetini başkasına kaydırma', 'İki öğretmenin nöbet değişimi: tek tıkla, kayıtlı ve imzalı raporlu'] },
-    { id: 'ogretmen', ad: 'Öğretmenler', ikon: 'kisi', grup: 'temel', renk: '#7c3aed', g: [['Bilgiler ve kısıtlar', 'ogretmenler'], ['Personel kartı', 'personel-karti'], ['İstek raporu', 'istek-raporu']], baslik: 'Öğretmenler ve personel kartı', metin: 'Görev, maaş karşılığı, boş gün isteği, uygun olmadığı saatler ve günlük ders sınırları tek panelde. Personel kartında öğretmenin bütün görevleri tek sayfada.', m: ['Excel şablonuyla toplu yükleme, öğretmen istek formu', 'İstek raporu: her öğretmenin isteği karşılandı mı, karşılanmadıysa neden', 'İlkokul sınıf öğretmeni (haftalık ders saati elle) ve ücretli öğretmen', 'Personel kartını yatay sayfa olarak yazdırma', 'Öğretmen listesi raporu'] },
-    { id: 'sinif', ad: 'Sınıflar', ikon: 'bina', grup: 'temel', renk: '#0891b2', g: [['Şubeler', 'siniflar']], baslik: 'Şubeler ve dersleri', metin: 'Şubeleri ekleyin; sınıf düzeyinin MEB dersleri saatleriyle kendiliğinden gelir. Anadolu, Fen, Sosyal Bilimler, İmam Hatip ve Meslek liseleri desteklenir.', m: ['"Dersleri MEB çizelgesine göre ekle"', 'Sınıf öğretmeni ve ikili öğretimde vardiya', 'Haftalık ders saati kapasitesi'] },
-    { id: 'dersler', ad: 'Dersler', ikon: 'kitap', grup: 'temel', renk: '#db2777', g: [['Öğretmene göre', 'dersler-ogretmen'], ['Ders dağılım çizelgesi', 'dersler-cizelge']], baslik: 'Ders atama', metin: '"Bilişim 5", "Bilişim 6" gibi ders gruplarını öğretmen kutusuna sürükleyin; o düzeydeki bütün şubelerin dersi o öğretmene geçer. Çizelgede bütün şubeler tek tabloda.', m: ['Sınıfa göre / öğretmene göre / çizelge', 'Branşı uyan öğretmen yeşil çerçeveyle gösterilir', 'İki öğretmenli (ortak) dersler'] },
-    { id: 'raporlar', ad: 'Raporlar', ikon: 'belge', grup: 'temel', g: [['Raporlar', 'raporlar']], baslik: 'Kâğıda hazır raporlar', metin: 'A4 önizlemeli bütün raporlar; PDF, Excel ve tek dosyalık web sayfası. "Dönem Başı Paketi" bütün programları ve tebliğleri tek PDF yapar.', m: ['Sınıf, öğretmen, derslik programları ve çarşaf listeler', 'Tebliğ belgeleri, nöbet ve ek ders raporları', 'Okul logosu, imza alanları, %50–%120 önizleme'] },
-    { id: 'veri', ad: 'Veri İşlemleri', ikon: 'veri', grup: 'temel', renk: '#3b82f6', g: [['Veri İşlemleri', 'veri-islemleri']], baslik: 'Yükle, indir, temizle, yedekle', metin: 'Veriyle ilgili her şey tek yerde: Excel\'den ve e-Okul PDF\'inden yükleme, Excel / web sayfası olarak dışarı verme, güvenli temizleme ve arşiv.', m: ['Silmeden önce otomatik arşiv, tek tıkla geri al', 'İkinci yedek yeri: USB ya da Drive klasörü', 'Proje dosyası aç / kaydet'] },
-    { id: 'kurallar', ad: 'Kurallar ve Derslikler', ikon: 'terazi', grup: 'temel', g: [['Kurallar ve Derslikler', 'kurallar']], baslik: 'Derslikler ve ders kuralları', metin: 'Laboratuvar ve spor salonu, dersin sabah / öğleden sonra tercihi, yasak saatler, okul geneli sabit saat (ör. Rehberlik), zümre toplantıları.', m: ['Derslik kapasitesi', 'Öğretmen günlük ders sınırları'] },
-    { id: 'canli', ad: 'Şu An Okulda', ikon: 'ekran', grup: 'temel', yeni: true, g: [['Şu An Okulda', 'su-an-okulda'], ['Koridor ekranı', 'koridor-ekrani'], ['Masaüstü penceresi', 'masaustu-pencere']], baslik: 'İdare odası, koridor ekranı ve masaüstü penceresi', metin: 'Hangi sınıfta şu an hangi ders var, kimler boşta, bugün nöbetçiler kim, zile ne kadar kaldı. Koridor ekranında büyük saat, nöbetçiler ve sırayla dönen duyurular. Masaüstü penceresi: masaüstünün köşesinde, pencerelerin arkasında duran canlı saat ve ders durumu.', m: ['Tam ekran', 'Teneffüse / derse kalan süre saniyesiyle', 'Masaüstüne yapışık pencere; Windows açılınca başlayabilir', 'Duyurular tarih aralığıyla kendiliğinden kalkar'] },
-    { id: 'kulup', ad: 'Kulüpler', ikon: 'kupa', grup: 'temel', g: [['Kulüpler', 'kulupler']], baslik: 'Kulüp danışmanları', metin: 'Hazır kulüp listesinden seçin; danışman öğretmenler branşa göre otomatik atanır.', m: ['Öğretmen ve kulüp başına sınır', 'Danışman listesi ve tebliğ belgesi'] },
-    { id: 'doldurma', ad: 'Ders Doldurma', ikon: 'kisi-x', grup: 'genel', renk: '#d97706', g: [['Ders Doldurma', 'ders-doldurma']], baslik: 'Gelmeyen öğretmenin dersleri', metin: 'Gelmeyen öğretmeni ve sebebini girin; boş kalan dersler listelenir, en uygun öğretmen öneri olarak yazılır. "Önerileri uygula" ile hepsi tek tıkla dolar.', m: ['Öneri: o gün okulda, o sınıfa giriyor, aynı branş', 'Görevlendirme çizelgesi yazdırılır', 'Ek ders puantajına kendiliğinden eklenir'] },
-    { id: 'ekders', ad: 'Ek Ders / Ücret', ikon: 'cuzdan', grup: 'genel', g: [['Haftalık onay', 'ek-ders'], ['Aylık puantaj', 'ek-ders-puantaj']], baslik: 'Ek ders onay ve puantaj', metin: 'Haftalık ek ders onay çizelgesi ve aylık puantaj; maaş karşılığı, nöbet, rehberlik, kulüp, DYK, izin/rapor ve tatiller kendiliğinden hesaplanır.', m: ['Hücreye tıklayıp izin, rapor, görevlendirme girin', 'İlkokul sınıf öğretmenleri de puantajda', 'Birim ücret girilirse brüt tutar'] },
-    { id: 'paket', ad: 'M. Yardımcısı Paketi', ikon: 'indir', grup: 'genel', g: [['Paket oluştur', 'mudur-paketi']], baslik: 'Müdür yardımcısı paketi', metin: 'Programlar, nöbet çizelgesi, Şu An Okulda ve listeler tek bir web sayfası dosyasında. USB bellekle ya da WhatsApp ile verilir; bilgisayarda ve telefonda internetsiz açılır.', m: ['Hangi bilgilerin gireceği tik ile seçilir', 'Telefonda ekrana göre boyutlanır', 'Her bölüm yazdırılır ya da PDF olarak kaydedilir', 'Canlı “Şu An Okulda” ve koridor ekranı'] },
-    { id: 'kilavuz', ad: 'Kullanım Kılavuzu', ikon: 'kitap', grup: 'genel', g: [['Kılavuz', 'kilavuz']], baslik: 'Resimli kullanım kılavuzu', metin: 'Programın içinde, adım adım ve ekran görüntülü kılavuz. Her bölümden ilgili sayfaya tek tıkla gidilir; isterseniz yazdırın.', m: ['İçindekiler ve “Bu sayfaya git”', 'Yazdır / PDF olarak kaydet', 'Her sayfada ayrıca “Bu sayfada ne yapılır?” yardımı'] },
-    { id: 'sinav', ad: 'Sınav Takvimi', ikon: 'sinav', grup: 'genel', g: [['Sınav Takvimi', 'sinav']], baslik: 'Yazılı sınav takvimi', metin: 'Sınav dönemlerini girin, "Otomatik Dağıt"a basın; sınavlar o dersin programdaki saatine yerleşir.', m: ['Günde en fazla 2 sınav, aynı dersin yazılıları aynı gün değil', 'Tatiller atlanır', 'Sınıf ve okul geneli takvimleri'] },
-    { id: 'evrak', ad: 'Evrak Oluşturucu', ikon: 'kalem', grup: 'genel', g: [['Evrak', 'evrak']], baslik: 'Hazır evrak', metin: 'Görevlendirme yazısı, tutanak, kurul kararı, izin dilekçesi, toplantı gündemi; okulunuzun antetiyle Word ya da PDF.', m: ['Öğretmen başına ayrı sayfa', 'Kurul üyeleri imza listesi'] },
-    { id: 'arsiv', ad: 'Arşiv', ikon: 'veri', grup: 'genel', g: [['Arşiv', 'arsiv']], baslik: 'Arşiv ve karşılaştırma', metin: 'Programın o anki hâlini adıyla saklayın, istediğiniz an geri dönün. İki hâli karşılaştırınca hangi öğretmenin, hangi sınıfın programının değiştiği görünür.', m: ['Silmeden önce otomatik arşiv', 'Ayrı dosya olarak indirme', 'Eski ↔ yeni program karşılaştırması'] },
-    { id: 'baglanti', ad: 'Bağlantı Rehberi', ikon: 'ekran', grup: 'genel', g: [['Bağlantı Rehberi', 'baglantilar']], baslik: 'Kurumsal bağlantılar', metin: 'MEBBİS, e-Okul, DYS, EBA, ÖBA gibi sık kullanılan sistemler açıklamalarıyla tek sayfada; okulunuza özel bağlantıları da ekleyin.', m: ['Arama ve sık kullanılanlar', 'İl / ilçe millî eğitim sayfaları'] },
-    { id: 'servis', ad: 'Servis', ikon: 'otobus', grup: 'genel', g: [['Oturma düzeni', 'servis-duzen'], ['Kişiler ve günler', 'servis-kisiler'], ['Adalet', 'servis-adalet'], ['Araçlar ve kurallar', 'servis-araclar'], ['Ücret listesi', 'servis-ucret']], baslik: 'Öğretmen servisi', metin: 'Servise o gün kimin bineceği ders programından bulunur (elle değiştirilebilir). Minibüs çizilir: mavi normal, sarı arka sıra, kırmızı ara koltuk, yeşil sabit koltuk. Sarı ve kırmızı koltuklar sırayla verilir; herkes oturmadan kimse tekrar oturmaz, aynı hafta iki kez arkaya oturulmaz.', m: ['Koltuğa tıkla: rengini seç, birini sabitle', 'Arka sırada aynı cinsiyet; tek kadın + erkekler asla', 'Az gelen öğretmene “yarısı / üçte biri kadar” oranı', 'Haftalık oturma raporu (çizim ya da liste); imzalı ücret listesi'] },
+    { id: 'ana', renk: '#4f46e5', ad: 'Ana Sayfa', ikon: 'ev', grup: 'ana', g: [['Ana Sayfa', 'ana-sayfa']], baslik: 'Her şey tek bakışta', metin: 'Açılışta okulunuzun durumu: öğretmen ve şube sayısı, programın ne kadarının hazır olduğu, sıradaki kurulum adımı ve dikkat edilmesi gereken sorunlar.', m: ['Renkli hızlı erişim kutuları', 'Sağlık kontrolü: hata ve uyarı sayıları, tıklayınca yerine gider', 'Kurulum Sihirbazı ile adım adım başlangıç'] },
+    { id: 'ayarlar', renk: '#64748b', ad: 'Okul Ayarları', ikon: 'ayar', grup: 'ana', g: [['Okul Ayarları', 'okul-ayarlari']], baslik: 'Okul bilgileri ve ders saatleri', metin: 'Okul adı, logo, kademe ve lise türü; 5 ya da 6 gün, günde 1–12 ders, güne göre farklı ders sayısı, ikili öğretim.', m: ['Açılış PIN\'i ve otomatik kilit', 'Açık / koyu tema, yazı boyutu, basit / tam görünüm', 'Lisans ve okul kaydı'] },
+    { id: 'program', renk: '#2563eb', ad: 'Ders Programı', ikon: 'takvim', grup: 'temel', g: [['Program', 'ders-programi'], ['Araçlar açık', 'araclar'], ['Otomatik dağıtım', 'otomatik-dagitim']], baslik: 'Sürükle-bırak ders programı ve otomatik dağıtım', metin: 'Öğretmen ya da sınıf seçin, dersleri saatlere sürükleyin; renkler neyin uygun olduğunu anında söyler. "Dağıt" bütün kurallara uyan programı bilgisayarın bütün çekirdekleriyle hazırlar.', m: ['Araçlar şeridi: saat kapat, çoklu seç, kilitler, temizle, program yükle', 'Kurallara tam uyana kadar sürdür; imkânsız kural varsa önceden söyler', 'Yerleşmeyen her ders için "Neden?" açıklaması', 'Geri Al listesi: hangi işleme kadar geri alınacağını seçin'] },
+    { id: 'nobet', renk: '#059669', ad: 'Nöbet', ikon: 'kalkan', grup: 'temel', g: [['Çizelge', 'nobet'], ['İstatistik ve adalet', 'nobet-istatistik'], ['Nöbet ayarları', 'nobet-ayarlar'], ['Nöbet raporu', 'nobet-rapor'], ['Nöbet değişimi', 'nobet-degisim']], baslik: 'Adil nöbet çizelgesi', metin: 'Nöbet yerlerini ve kuralları girin, "Otomatik Dağıt"a basın. Kimse boşken başkasına çift nöbet verilmez; çift nöbet sırayla gelir. Elle düzenleme sürükle-bırakla.', m: ['Haftalık, 3 haftalık ya da aylık plan; tarihli hafta sekmeleri', 'Nöbetçi müdür yardımcılarını günlere tek tıkla dağıtma', 'Yatay tam sayfa ya da dikey (nöbet esaslarıyla) rapor, tarih aralığıyla', 'Raporlu öğretmenin nöbetini başkasına kaydırma', 'İki öğretmenin nöbet değişimi: tek tıkla, kayıtlı ve imzalı raporlu'] },
+    { id: 'ogretmen', renk: '#7c3aed', ad: 'Öğretmenler', ikon: 'kisi', grup: 'temel', g: [['Bilgiler ve kısıtlar', 'ogretmenler'], ['Personel kartı', 'personel-karti'], ['İstek raporu', 'istek-raporu']], baslik: 'Öğretmenler ve personel kartı', metin: 'Görev, maaş karşılığı, boş gün isteği, uygun olmadığı saatler ve günlük ders sınırları tek panelde. Personel kartında öğretmenin bütün görevleri tek sayfada.', m: ['Excel şablonuyla toplu yükleme, öğretmen istek formu', 'İstek raporu: her öğretmenin isteği karşılandı mı, karşılanmadıysa neden', 'İlkokul sınıf öğretmeni (haftalık ders saati elle) ve ücretli öğretmen', 'Personel kartını yatay sayfa olarak yazdırma', 'Öğretmen listesi raporu'] },
+    { id: 'sinif', renk: '#0891b2', ad: 'Sınıflar', ikon: 'bina', grup: 'temel', g: [['Şubeler', 'siniflar']], baslik: 'Şubeler ve dersleri', metin: 'Şubeleri ekleyin; sınıf düzeyinin MEB dersleri saatleriyle kendiliğinden gelir. Anadolu, Fen, Sosyal Bilimler, İmam Hatip ve Meslek liseleri desteklenir.', m: ['"Dersleri MEB çizelgesine göre ekle"', 'Sınıf öğretmeni ve ikili öğretimde vardiya', 'Haftalık ders saati kapasitesi'] },
+    { id: 'dersler', renk: '#db2777', ad: 'Dersler', ikon: 'kitap', grup: 'temel', g: [['Öğretmene göre', 'dersler-ogretmen'], ['Ders dağılım çizelgesi', 'dersler-cizelge']], baslik: 'Ders atama', metin: '"Bilişim 5", "Bilişim 6" gibi ders gruplarını öğretmen kutusuna sürükleyin; o düzeydeki bütün şubelerin dersi o öğretmene geçer. Çizelgede bütün şubeler tek tabloda.', m: ['Sınıfa göre / öğretmene göre / çizelge', 'Branşı uyan öğretmen yeşil çerçeveyle gösterilir', 'İki öğretmenli (ortak) dersler'] },
+    { id: 'raporlar', renk: '#ea580c', ad: 'Raporlar', ikon: 'belge', grup: 'temel', g: [['Raporlar', 'raporlar']], baslik: 'Kâğıda hazır raporlar', metin: 'A4 önizlemeli bütün raporlar; PDF, Excel ve tek dosyalık web sayfası. "Dönem Başı Paketi" bütün programları ve tebliğleri tek PDF yapar.', m: ['Sınıf, öğretmen, derslik programları ve çarşaf listeler', 'Tebliğ belgeleri, nöbet ve ek ders raporları', 'Okul logosu, imza alanları, %50–%120 önizleme'] },
+    { id: 'veri', renk: '#1e40af', ad: 'Veri İşlemleri', ikon: 'veri', grup: 'temel', g: [['Veri İşlemleri', 'veri-islemleri']], baslik: 'Yükle, indir, temizle, yedekle', metin: 'Veriyle ilgili her şey tek yerde: Excel\'den ve e-Okul PDF\'inden yükleme, Excel / web sayfası olarak dışarı verme, güvenli temizleme ve arşiv.', m: ['Silmeden önce otomatik arşiv, tek tıkla geri al', 'İkinci yedek yeri: USB ya da Drive klasörü', 'Proje dosyası aç / kaydet'] },
+    { id: 'kurallar', renk: '#64748b', ad: 'Kurallar ve Derslikler', ikon: 'terazi', grup: 'temel', g: [['Kurallar ve Derslikler', 'kurallar']], baslik: 'Derslikler ve ders kuralları', metin: 'Laboratuvar ve spor salonu, dersin sabah / öğleden sonra tercihi, yasak saatler, okul geneli sabit saat (ör. Rehberlik), zümre toplantıları.', m: ['Derslik kapasitesi', 'Öğretmen günlük ders sınırları'] },
+    { id: 'canli', renk: '#0ea5e9', ad: 'Şu An Okulda', ikon: 'ekran', grup: 'temel', yeni: true, g: [['Şu An Okulda', 'su-an-okulda'], ['Koridor ekranı', 'koridor-ekrani'], ['Masaüstü penceresi', 'masaustu-pencere']], baslik: 'İdare odası, koridor ekranı ve masaüstü penceresi', metin: 'Hangi sınıfta şu an hangi ders var, kimler boşta, bugün nöbetçiler kim, zile ne kadar kaldı. Koridor ekranında büyük saat, nöbetçiler ve sırayla dönen duyurular. Masaüstü penceresi: masaüstünün köşesinde, pencerelerin arkasında duran canlı saat ve ders durumu.', m: ['Tam ekran', 'Teneffüse / derse kalan süre saniyesiyle', 'Masaüstüne yapışık pencere; Windows açılınca başlayabilir', 'Duyurular tarih aralığıyla kendiliğinden kalkar'] },
+    { id: 'kulup', renk: '#ca8a04', ad: 'Kulüpler', ikon: 'kupa', grup: 'temel', g: [['Kulüpler', 'kulupler']], baslik: 'Kulüp danışmanları', metin: 'Hazır kulüp listesinden seçin; danışman öğretmenler branşa göre otomatik atanır.', m: ['Öğretmen ve kulüp başına sınır', 'Danışman listesi ve tebliğ belgesi'] },
+    { id: 'doldurma', renk: '#e11d48', ad: 'Ders Doldurma', ikon: 'kisi-x', grup: 'genel', g: [['Ders Doldurma', 'ders-doldurma']], baslik: 'Gelmeyen öğretmenin dersleri', metin: 'Gelmeyen öğretmeni ve sebebini girin; boş kalan dersler listelenir, en uygun öğretmen öneri olarak yazılır. "Önerileri uygula" ile hepsi tek tıkla dolar.', m: ['Öneri: o gün okulda, o sınıfa giriyor, aynı branş', 'Görevlendirme çizelgesi yazdırılır', 'Ek ders puantajına kendiliğinden eklenir'] },
+    { id: 'ekders', renk: '#059669', ad: 'Ek Ders / Ücret', ikon: 'cuzdan', grup: 'genel', g: [['Haftalık onay', 'ek-ders'], ['Aylık puantaj', 'ek-ders-puantaj']], baslik: 'Ek ders onay ve puantaj', metin: 'Haftalık ek ders onay çizelgesi ve aylık puantaj; maaş karşılığı, nöbet, rehberlik, kulüp, DYK, izin/rapor ve tatiller kendiliğinden hesaplanır.', m: ['Hücreye tıklayıp izin, rapor, görevlendirme girin', 'İlkokul sınıf öğretmenleri de puantajda', 'Birim ücret girilirse brüt tutar'] },
+    { id: 'paket', renk: '#0d9488', ad: 'M. Yardımcısı Paketi', ikon: 'paket', grup: 'genel', g: [['Paket oluştur', 'mudur-paketi']], baslik: 'Müdür yardımcısı paketi', metin: 'Programlar, nöbet çizelgesi, Şu An Okulda ve listeler tek bir web sayfası dosyasında. USB bellekle ya da WhatsApp ile verilir; bilgisayarda ve telefonda internetsiz açılır.', m: ['Hangi bilgilerin gireceği tik ile seçilir', 'Telefonda ekrana göre boyutlanır', 'Her bölüm yazdırılır ya da PDF olarak kaydedilir', 'Canlı “Şu An Okulda” ve koridor ekranı'] },
+    { id: 'kilavuz', renk: '#6366f1', ad: 'Kullanım Kılavuzu', ikon: 'kitap', grup: 'genel', g: [['Kılavuz', 'kilavuz']], baslik: 'Resimli kullanım kılavuzu', metin: 'Programın içinde, adım adım ve ekran görüntülü kılavuz. Her bölümden ilgili sayfaya tek tıkla gidilir; isterseniz yazdırın.', m: ['İçindekiler ve “Bu sayfaya git”', 'Yazdır / PDF olarak kaydet', 'Her sayfada ayrıca “Bu sayfada ne yapılır?” yardımı'] },
+    { id: 'sinav', renk: '#ea580c', ad: 'Sınav Takvimi', ikon: 'sinav', grup: 'genel', g: [['Sınav Takvimi', 'sinav']], baslik: 'Yazılı sınav takvimi', metin: 'Sınav dönemlerini girin, "Otomatik Dağıt"a basın; sınavlar o dersin programdaki saatine yerleşir.', m: ['Günde en fazla 2 sınav, aynı dersin yazılıları aynı gün değil', 'Tatiller atlanır', 'Sınıf ve okul geneli takvimleri'] },
+    { id: 'evrak', renk: '#7c3aed', ad: 'Evrak Oluşturucu', ikon: 'kalem', grup: 'genel', g: [['Evrak', 'evrak']], baslik: 'Hazır evrak', metin: 'Görevlendirme yazısı, tutanak, kurul kararı, izin dilekçesi, toplantı gündemi; okulunuzun antetiyle Word ya da PDF.', m: ['Öğretmen başına ayrı sayfa', 'Kurul üyeleri imza listesi'] },
+    { id: 'arsiv', renk: '#92400e', ad: 'Arşiv', ikon: 'arsiv', grup: 'genel', g: [['Arşiv', 'arsiv']], baslik: 'Arşiv ve karşılaştırma', metin: 'Programın o anki hâlini adıyla saklayın, istediğiniz an geri dönün. İki hâli karşılaştırınca hangi öğretmenin, hangi sınıfın programının değiştiği görünür.', m: ['Silmeden önce otomatik arşiv', 'Ayrı dosya olarak indirme', 'Eski ↔ yeni program karşılaştırması'] },
+    { id: 'baglanti', renk: '#2563eb', ad: 'Bağlantı Rehberi', ikon: 'kure', grup: 'genel', g: [['Bağlantı Rehberi', 'baglantilar']], baslik: 'Kurumsal bağlantılar', metin: 'MEBBİS, e-Okul, DYS, EBA, ÖBA gibi sık kullanılan sistemler açıklamalarıyla tek sayfada; okulunuza özel bağlantıları da ekleyin.', m: ['Arama ve sık kullanılanlar', 'İl / ilçe millî eğitim sayfaları'] },
+    { id: 'servis', renk: '#0891b2', ad: 'Servis', ikon: 'otobus', grup: 'genel', g: [['Oturma düzeni', 'servis-duzen'], ['Kişiler ve günler', 'servis-kisiler'], ['Adalet', 'servis-adalet'], ['Araçlar ve kurallar', 'servis-araclar'], ['Ücret listesi', 'servis-ucret']], baslik: 'Öğretmen servisi', metin: 'Servise o gün kimin bineceği ders programından bulunur (elle değiştirilebilir). Minibüs çizilir: mavi normal, sarı arka sıra, kırmızı ara koltuk, yeşil sabit koltuk. Sarı ve kırmızı koltuklar sırayla verilir; herkes oturmadan kimse tekrar oturmaz, aynı hafta iki kez arkaya oturulmaz.', m: ['Koltuğa tıkla: rengini seç, birini sabitle', 'Arka sırada aynı cinsiyet; tek kadın + erkekler asla', 'Az gelen öğretmene “yarısı / üçte biri kadar” oranı', 'Haftalık oturma raporu (çizim ya da liste); imzalı ücret listesi'] },
   ];
   var menuKok = document.getElementById('tur-menu'), sekmeKok = document.getElementById('tur-sekmeler'), turImg = document.getElementById('tur-img');
   var aktif = 0, gorunum = 0, dugmeler = [];
@@ -600,7 +608,7 @@ h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; }
     aktif = i; gorunum = k || 0;
     var e = TUR[i];
     dugmeler.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false') });
-    sekmeKok.innerHTML = '';
+    sekmeKok.innerHTML = ''; sekmeKok.hidden = e.g.length < 2;
     var bas = document.createElement('span'); bas.textContent = e.ad + (e.g.length > 1 ? ':' : ''); sekmeKok.appendChild(bas);
     if (e.g.length > 1) e.g.forEach(function (gr, j) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = gr[0]; b.setAttribute('aria-selected', j === gorunum ? 'true' : 'false');
@@ -615,23 +623,20 @@ h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; }
     e.m.forEach(function (m) { var li = document.createElement('li'); li.textContent = m; ul.appendChild(li) });
   }
   var marka = document.createElement('div'); marka.className = 'tur-marka';
-  marka.innerHTML = '<img src="img/simge.svg" alt="" width="30" height="30">' + '<span>OKUL-PYS<small>Örnek Anadolu Lisesi</small></span>'; menuKok.appendChild(marka);
-  var temel = document.createElement('div'); temel.className = 'tur-temel';
-  var gruplar = { genel: 'Genel', diger: 'Diğer Araçlar' }, sonGrup = '';
+  marka.innerHTML = '<img src="img/simge.svg" alt="">' + '<span>OKUL-PYS<small>Okul Planlama ve Yönetim Sistemi</small></span>'; menuKok.appendChild(marka);
+  var okul = document.createElement('div'); okul.className = 'tur-okul'; okul.textContent = 'Örnek Anadolu Lisesi'; menuKok.appendChild(okul);
+  var yil = document.createElement('div'); yil.className = 'tur-yil'; yil.textContent = '2026-2027'; menuKok.appendChild(yil);
+  var gruplar = { genel: 'Genel' }, sonGrup = '';
   TUR.forEach(function (e, i) {
+    if (e.grup === 'temel' && sonGrup !== 'temel') { var ay = document.createElement('div'); ay.className = 'tur-ayrac'; menuKok.appendChild(ay) }
+    if (gruplar[e.grup] && sonGrup !== e.grup) { var ay2 = document.createElement('div'); ay2.className = 'tur-ayrac'; menuKok.appendChild(ay2); var gb = document.createElement('div'); gb.className = 'tur-grup'; gb.textContent = gruplar[e.grup]; menuKok.appendChild(gb) }
+    sonGrup = e.grup;
     var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
-    var yeni = e.yeni ? '<span class="tur-yeni">YENİ</span>' : '';
-    if (e.grup === 'ana' || e.grup === 'temel') {
-      b.className = 'tur-oge' + (e.grup === 'ana' || (e.id === 'ayarlar' && TUR.filter(function (x) { return x.grup === 'temel' }).length % 2) ? ' genis' : '');
-      b.style.setProperty('--r', e.renk); b.innerHTML = simge(e.ikon) + '<span>' + e.ad + '</span>' + yeni;
-      (e.grup === 'ana' ? menuKok : temel).appendChild(b);
-      if (e.grup === 'ana') menuKok.appendChild(temel);
-    } else {
-      if (sonGrup !== e.grup) { var gb = document.createElement('div'); gb.className = 'tur-grup'; gb.textContent = gruplar[e.grup]; menuKok.appendChild(gb); sonGrup = e.grup }
-      b.className = 'tur-satir'; b.innerHTML = simge(e.ikon) + '<span>' + e.ad + '</span>' + yeni; menuKok.appendChild(b);
-    }
+    b.className = 'tur-satir' + (e.id === 'ana' ? ' ana' : '');
+    if (e.renk) b.style.setProperty('--r', e.renk);
+    b.innerHTML = simge(e.ikon) + '<span>' + e.ad + '</span>' + (e.yeni ? '<span class="tur-yeni">YENİ</span>' : '');
     b.addEventListener('click', function () { goster(i, 0) });
-    dugmeler.push(b);
+    menuKok.appendChild(b); dugmeler.push(b);
   });
   goster(0, 0);
 
